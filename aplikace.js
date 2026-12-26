@@ -189,7 +189,7 @@ addEventListener('popstate',e=>show(e.state?.p?tab:'swipe'));if(history.state?.p
 
 // ---- vybírání ve dvou: hlasy se předávají přes veřejné zprostředkovatele MQTT (stačí, když funguje jeden)
 // duo: {code, host, me, deck:[id], mine:{id:1|0}, their:{id:1|0}, skip:[id], hist:[id], shown:[id], mate, seq, t}
-const MQ=window.MQ||[['broker.emqx.io',8084,'/mqtt',true],['broker.hivemq.com',8884,'/mqtt',true]];
+const MQ=window.MQ||[['mqtt.eclipseprojects.io',443,'/mqtt',true],['broker.emqx.io',8084,'/mqtt',true],['broker.hivemq.com',8884,'/mqtt',true]];
 const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>ABC[x%ABC.length]).join('');
 const okCode=s=>{s=String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return s.length===5&&[...s].every(x=>ABC.includes(x))?s:''};
 let links=[],live=false,heard=0,beat=0,note2='',gen=0,joined=false,talk=0;
