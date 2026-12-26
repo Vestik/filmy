@@ -25,7 +25,7 @@ const csfd=f=>'https://www.csfd.cz/hledat/?q='+encodeURIComponent(f.t);
 
 // ---- uložený stav: id -> {s:'seen'|'no'|'want',t,c?}
 const LS=k=>{try{return JSON.parse(localStorage.getItem('filmy.'+k))}catch{return null}},SS=(k,v)=>{try{localStorage.setItem('filmy.'+k,JSON.stringify(v))}catch{}};
-let S=LS('s')||{},ui=LS('ui')||{},view=ui.view||'swipe',hist=[];
+let S=LS('s')||{},ui=LS('ui')||{},view='swipe',tab=ui.tab||'seen',hist=[];
 const film=id=>by.get(id)||(S[id]?.c?{id,t:String(S[id].c.t),o:'',y:+S[id].c.y||'',g:'x',r:'',h:''}:null);
 const keep=()=>{SS('s',S)};
 function put(id,v){if(v)S[id]=v;else delete S[id];keep();counts()}
@@ -63,8 +63,10 @@ function draw(first){
   const L=order.filter(f=>!S[f.id]&&okF(f));
   if(first&&!S[first.id]){const i=L.indexOf(first);if(i>0)L.splice(i,1);if(i)L.unshift(first)}
   cur=L[0]||null;$('bu').textContent='Více info';
-  $('stack').innerHTML=cur?(L[1]?html(L[1]):'')+html(cur,1):`<div class="empty"><h2>${$('fg').value||$('fd').value?'Tenhle výběr máš hotový':'Prošel jsi všechno'}</h2><p>${$('fg').value||$('fd').value?'Zkus jiný žánr nebo období.':'Další filmy si můžeš přidat ručně v seznamech Viděl a Neviděl.'}</p>${$('fg').value||$('fd').value?'<button class="b" id="clr">Zobrazit všechny filmy</button>':''}</div>`;
-  if($('clr'))$('clr').onclick=()=>{$('fg').value=$('fd').value='';saveUi();draw()};
+  $('stack').innerHTML=cur?(L[1]?html(L[1]):'')+html(cur,1):`<div class="empty"><h2>${$('fg').value||$('fd').value?'Tenhle výběr máš hotový':'Prošel jsi všechno'}</h2><p>${$('fg').value||$('fd').value?'Zkus jiný žánr nebo období.':'Další filmy si můžeš přidat ručně v profilu.'}</p>${$('fg').value||$('fd').value?'<button class="b" id="clr">Zobrazit všechny filmy</button>':''}</div>`;
+  const act=['fg','fd'].filter(i=>$(i).value).map(i=>$(i).selectedOptions[0].text).join(', ');
+  $('dot').hidden=$('chip').hidden=!act;$('chip').textContent=act+'  ✕';$('chip').setAttribute('aria-label','Zrušit výběr: '+act);
+  if($('clr'))$('clr').onclick=clear;
   for(const b of['bl','bu','br'])$(b).disabled=!cur;$('undo').disabled=!hist.length;
   if(!cur)return;const on=$('stack').querySelector('.on'),bk=$('stack').querySelector('.back');drag(on);poster(on,cur,'w780');
   if(bk)poster(bk,L[1],'w780');for(const f of L.slice(2,5))find(f).then(m=>{if(m?.p)new Image().src=pic(m.p,'w780')})}
@@ -92,11 +94,12 @@ function more(){if(!cur||flying||$('more'))return;const f=cur,m=document.createE
   let y=null;const g=$('grab');g.onpointerdown=e=>{y=e.clientY;g.setPointerCapture(e.pointerId)};g.onpointermove=e=>{if(y!==null)m.style.transform=`translateY(${Math.max(0,e.clientY-y)}px)`};g.onpointerup=g.onpointercancel=e=>{if(y===null)return;const d=e.clientY-y;y=null;m.style.transform='';if(d>60)closeMore()}}
 function undo(){if(flying||!hist.length)return;const id=hist.pop();put(id,null);draw(by.get(id))}
 $('br').onclick=()=>decide('seen');$('bl').onclick=()=>decide('no');$('bu').onclick=()=>$('more')?closeMore():more();$('undo').onclick=undo;
+function clear(){if(flying)return;$('fg').value=$('fd').value='';saveUi();draw(cur)}$('chip').onclick=clear;
 $('fg').onchange=$('fd').onchange=()=>{saveUi();draw()};
 addEventListener('keydown',e=>{if(D.open||view!=='swipe'||/INPUT|SELECT/.test(e.target.tagName))return;const k={ArrowRight:'seen',ArrowLeft:'no'}[e.key];if(e.key==='ArrowUp'){e.preventDefault();more()}else if(e.key==='ArrowDown'||e.key==='Escape')closeMore();else if(k){e.preventDefault();if(!e.repeat)decide(k)}else if(e.key==='Backspace'){e.preventDefault();undo()}});
 
 // ---- seznamy
-function saveUi(){SS('ui',{view,g:$('fg').value,d:$('fd').value})}
+function saveUi(){SS('ui',{tab,g:$('fg').value,d:$('fd').value})}
 function list(){
   const seen=view==='seen',q=norm($('q').value.trim());
   const all=Object.keys(S).filter(i=>(S[i].s==='seen')===seen).map(film).filter(Boolean);
@@ -116,13 +119,18 @@ $('rnd').onclick=()=>{let L=Object.keys(S).filter(i=>S[i].s==='want');if(!L.leng
 $('add').onsubmit=e=>{e.preventDefault();const t=$('at').value.trim(),y=$('ay').value.replace(/\D/g,'');if(!t)return $('at').focus();
   const n=norm(t),k=F.find(f=>(norm(f.t)===n||norm(f.o)===n)&&(!y||f.y==y)),id=k?k.id:('vlastni-'+(slug(t)||Date.now())+(y?'-'+y:'')).slice(0,180),v={s:view==='seen'?'seen':'want',t:Date.now()};
   if(!k)v.c={t,y};put(id,v);$('add').reset();$('q').value='';list()};
-function show(v){view=v;$('swipe').hidden=v!=='swipe';$('list').hidden=v==='swipe';$('pick').hidden=true;$('rnd').textContent='Vyber mi film na večer';
+function show(v){view=v;if(v!=='swipe')tab=v;$('swipe').hidden=v!=='swipe';$('list').hidden=v==='swipe';$('pick').hidden=true;$('rnd').textContent='Vyber mi film na večer';
+  $('pb').setAttribute('aria-pressed',v!=='swipe');
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));saveUi();v==='swipe'?draw(cur):list()}
-document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b&&!flying){$('q').value='';show(b.dataset.v);scrollTo(0,0)}};
-
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){$('q').value='';show(b.dataset.v)}};
+// profil je v historii prohlížeče, takže ho zavře i tlačítko Zpět na telefonu
+$('pb').onclick=()=>{if(flying)return;if(view!=='swipe')return history.back();history.pushState({p:1},'');$('q').value='';show(tab);scrollTo(0,0)};
+$('bk').onclick=()=>history.back();
+addEventListener('popstate',e=>show(e.state?.p?tab:'swipe'));if(history.state?.p)view=tab;
 
 // ---- nastavení a záloha
-const D=$('set');$('sb').onclick=()=>D.showModal();$('cl').onclick=()=>D.close();
+const D=$('set');const keyUi=()=>{$('ks').hidden=!KEY;$('kd').open=!KEY;$('kd').querySelector('summary').textContent=KEY?'Změnit klíč':'Zadat klíč'};
+$('sb').onclick=()=>{$('km').textContent=$('im2').textContent='';keyUi();D.showModal()};D.onclick=e=>{if(e.target===D){const q=D.getBoundingClientRect();if(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom)D.close()}};$('cl').onclick=()=>D.close();
 $('kf').onsubmit=async e=>{e.preventDefault();const k=$('key').value.trim();if(!k)return;$('km').textContent='Ověřuji…';const old=KEY;KEY=k;
   try{await api('configuration')}catch(x){KEY=old;$('km').textContent=x.message==='401'?'TMDB tenhle klíč nepřijalo. Zkontroluj, že je zkopírovaný celý.':'TMDB se nepodařilo zavolat. Zkontroluj připojení k internetu.';return}
   try{localStorage.setItem('filmy.key',k)}catch{}
@@ -131,5 +139,5 @@ $('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObject
 $('im').onclick=()=>$('fi').click();
 $('fi').onchange=async()=>{const f=$('fi').files[0];$('fi').value='';if(!f)return;try{const j=JSON.parse(await f.text());let n=0;for(const[i,v]of Object.entries(j))if(v&&['seen','no','want'].includes(v.s)){S[i]={s:v.s,t:+v.t||0,...(v.c?{c:{t:String(v.c.t),y:String(v.c.y||'')}}:{})};n++}
   keep();counts();view==='swipe'?draw():list();$('im2').textContent='Načteno filmů: '+n}catch{$('im2').textContent='Tenhle soubor není záloha z aplikace.'}};
-status();counts();show(view);if(!KEY)D.showModal();
+status();counts();show(view);keyUi();if(!KEY)D.showModal();
 }
