@@ -1,0 +1,34 @@
+name: Plakáty z TMDB
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 1 * *'
+  push:
+    branches: [main]
+    paths: [filmy.js, scripts/plakaty.mjs, .github/workflows/plakaty.yml]
+permissions:
+  contents: write
+  pages: write
+concurrency: plakaty
+jobs:
+  stahnout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stáhnout plakáty a informace
+        env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+        run: node scripts/plakaty.mjs
+      - name: Uložit do repozitáře
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A plakaty.js 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Beze změny"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Aktualizace plakátů z TMDB"
+          git pull --rebase origin main
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "Pages se sestaví samy"

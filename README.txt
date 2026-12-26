@@ -2,7 +2,8 @@ Viděl, neviděl
 
 Spuštění: dvakrát klikni na index.html.
 
-Poprvé si aplikace řekne o klíč k TMDB (themoviedb.org, nastavení účtu, oddíl API).
+Plakáty a informace o filmech jsou předem stažené v souboru plakaty.js.
+Vlastní klíč k TMDB je potřeba jen pro plakáty k ručně přidaným filmům.
 Klíč i seznamy zůstávají uložené v prohlížeči, ve kterém aplikaci otevřeš.
 Když vymažeš data prohlížeče, složku přesuneš nebo přejmenuješ, seznamy mohou zmizet.
 Zálohu stáhneš v aplikaci přes Nastavení.
@@ -18,5 +19,9 @@ Soubory
   styl.css      vzhled
   filmy.js      seznam filmů, další přidáš jako nový řádek
   aplikace.js   ovládání a načítání z TMDB
+  plakaty.js    data z TMDB, vytváří se automaticky
+  scripts/plakaty.mjs            stahování dat z TMDB
+  .github/workflows/plakaty.yml  spouští stahování každý měsíc a po změně filmy.js
+                                 (klíč čte z tajného údaje repozitáře TMDB_KEY)
 
 Aplikace používá TMDB a rozhraní TMDB API, ale není společností TMDB schválena ani certifikována.

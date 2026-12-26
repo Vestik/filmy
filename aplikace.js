@@ -82,13 +82,13 @@ function stats(){
 
 // ---- TMDB
 let KEY='';try{KEY=localStorage.getItem('filmy.key')||''}catch{}
-let T=LS('tmdb')||{};const wait={},info={};
-const status=m=>$('save').textContent=m||(KEY?'':'Bez plakátů');
+let T=LS('tmdb')||{};const Z=typeof TM==='object'?TM:null; // připravená data z plakaty.jsconst wait={},info={};
+const status=m=>$('save').textContent=m||(KEY||Z?'':'Bez plakátů');
 async function api(path,q={}){const u=new URL('https://api.themoviedb.org/3/'+path),h={accept:'application/json'};for(const k in q)u.searchParams.set(k,q[k]);
   if(KEY.length>60)h.Authorization='Bearer '+KEY;else u.searchParams.set('api_key',KEY);
   const r=await fetch(u,{headers:h});if(!r.ok)throw Error(r.status);return r.json()}
 // najde film na TMDB a zapamatuje si jeho číslo a plakát
-function find(f){if(T[f.id])return Promise.resolve(T[f.id]);if(!KEY)return Promise.resolve(null);
+function find(f){if(Z?.[f.id])return Promise.resolve(Z[f.id]);if(T[f.id])return Promise.resolve(T[f.id]);if(!KEY)return Promise.resolve(null);
   return wait[f.id]??=(async()=>{try{
     const go=async(query,y)=>(await api('search/movie',{query,include_adult:'false',language:'en-US',...(y?{year:y}:{})})).results||[];
     const names=[norm(f.t),norm(f.o)].filter(Boolean);let L=[];
@@ -98,7 +98,7 @@ function find(f){if(T[f.id])return Promise.resolve(T[f.id]);if(!KEY)return Promi
   catch(e){status(e.message==='401'?'Klíč TMDB neplatí':'Plakáty se nenačetly');return null}finally{delete wait[f.id]}})()}
 const pic=(p,w)=>'https://image.tmdb.org/t/p/'+w+p;
 async function poster(el,f,w){const m=await find(f);if(!m?.p||!el.isConnected)return;const i=new Image();i.alt='';i.draggable=false;i.onload=()=>{if(!el.isConnected)return;el.querySelector('svg')?.replaceWith(i);el.classList.add('p')};i.src=pic(m.p,w)}
-async function details(f){const m=await find(f);if(!m?.id)return null;return info[f.id]??=await api('movie/'+m.id,{language:'cs-CZ',append_to_response:'credits'})}
+async function details(f){if(Z?.[f.id]?.d)return Z[f.id].d;const m=await find(f);if(!m?.id)return null;return info[f.id]??=await api('movie/'+m.id,{language:'cs-CZ',append_to_response:'credits'})}
 
 // ---- swipování
 const order=F.map(f=>[Math.random(),f]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
@@ -179,7 +179,7 @@ $('bk').onclick=()=>history.back();
 addEventListener('popstate',e=>show(e.state?.p?tab:'swipe'));if(history.state?.p)view=tab;
 
 // ---- nastavení a záloha
-const D=$('set');const keyUi=()=>{$('ks').hidden=!KEY;$('kd').open=!KEY;$('kd').querySelector('summary').textContent=KEY?'Změnit klíč':'Zadat klíč'};
+const D=$('set');const keyUi=()=>{$('ks').hidden=!KEY&&!Z;$('ks').textContent=Z?'Plakáty už jsou v aplikaci, klíč nepotřebuješ. Hodí se jen pro plakáty k ručně přidaným filmům.'+(KEY?' Tvůj klíč je uložený v tomto prohlížeči.':''):'Klíč je uložený v tomto prohlížeči.';$('kd').open=!KEY&&!Z;$('kd').querySelector('summary').textContent=KEY?'Změnit klíč':'Zadat klíč'};
 $('sb').onclick=()=>{$('km').textContent=$('im2').textContent='';keyUi();D.showModal()};D.onclick=e=>{if(e.target===D){const q=D.getBoundingClientRect();if(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom)D.close()}};$('cl').onclick=()=>D.close();
 $('kf').onsubmit=async e=>{e.preventDefault();const k=$('key').value.trim();if(!k)return;$('km').textContent='Ověřuji…';const old=KEY;KEY=k;
   try{await api('configuration')}catch(x){KEY=old;$('km').textContent=x.message==='401'?'TMDB tenhle klíč nepřijalo. Zkontroluj, že je zkopírovaný celý.':'TMDB se nepodařilo zavolat. Zkontroluj připojení k internetu.';return}
@@ -189,5 +189,5 @@ $('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObject
 $('im').onclick=()=>$('fi').click();
 $('fi').onchange=async()=>{const f=$('fi').files[0];$('fi').value='';if(!f)return;try{const j=JSON.parse(await f.text());let n=0;for(const[i,v]of Object.entries(j))if(v&&['seen','no','want'].includes(v.s)){S[i]={s:v.s,t:+v.t||0,...(v.c?{c:{t:String(v.c.t),y:String(v.c.y||'')}}:{})};n++}
   keep();counts();award(true);view==='swipe'?draw():list();$('im2').textContent='Načteno filmů: '+n}catch{$('im2').textContent='Tenhle soubor není záloha z aplikace.'}};
-status();counts();if(!known)award(true);show(view);keyUi();if(!KEY)D.showModal();
+status();counts();if(!known)award(true);show(view);keyUi();if(!KEY&&!Z)D.showModal();
 }
