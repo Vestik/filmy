@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Viděl, neviděl</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75,800&family=Figtree:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="styl.css?v=2">
+<link rel="stylesheet" href="styl.css?v=3">
 </head><body>
 <header><div class="top"><button class="ic" id="sb" aria-label="Nastavení" title="Nastavení"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-2.88 1.2V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-2.91-1.17l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 3.09 14H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.17-2.91l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 2.91 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 20.91 10H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg><i id="dot" hidden></i></button>
 <div class="mid"><h1>Viděl, neviděl</h1><span id="save" role="status"></span></div>
@@ -12,17 +12,18 @@
 <div id="stack"></div>
 <div class="act"><button id="undo" aria-label="Vrátit poslední" title="Vrátit poslední"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3" transform="translate(0 -2)"/></svg></button><button id="bl">Neviděl</button><button id="bu">Více info</button><button id="br">Viděl</button></div></main>
 <main id="list" hidden><div class="w"><div class="ph"><h2>Profil</h2><button class="b" id="bk">Zpět k filmům</button></div>
-<nav aria-label="Seznamy"><button data-v="seen"><b id="ns">0</b> Viděl</button><button data-v="no"><b id="nn">0</b> Neviděl</button></nav>
-<div class="bar"><input id="q" type="search" placeholder="Hledat film nebo režiséra" aria-label="Hledat"><button class="b" id="rnd">Vyber mi film na večer</button></div>
+<nav aria-label="Seznamy"><button data-v="seen"><b id="ns">0</b> Viděl</button><button data-v="no"><b id="nn">0</b> Neviděl</button><button data-v="stat"><b id="na">0</b> Odznaky</button></nav>
+<section id="stat" hidden></section><div id="lw"><div class="bar"><input id="q" type="search" placeholder="Hledat film nebo režiséra" aria-label="Hledat"><button class="b" id="rnd">Vyber mi film na večer</button></div>
 <div id="pick" hidden></div>
 <form id="add"><input id="at" placeholder="Přidat vlastní film" aria-label="Název filmu" maxlength="120"><input id="ay" inputmode="numeric" placeholder="Rok" aria-label="Rok" maxlength="4"><button class="b">Přidat</button></form>
-<ul id="ul"></ul><p id="none"></p></div></main>
+<ul id="ul"></ul><p id="none"></p></div></div></main>
+<div id="toast" role="status"></div>
 <dialog id="set" aria-labelledby="sh"><div class="ph"><h2 id="sh" tabindex="-1" autofocus>Nastavení</h2><button type="button" class="b gh" id="cl">Zavřít</button></div>
 <strong>Které filmy ukazovat</strong><div class="filt"><label>Žánr<select id="fg"></select></label><label>Roky<select id="fd"></select></label></div>
 <hr><strong>Plakáty z TMDB</strong><p id="ks" hidden>Klíč je uložený v tomto prohlížeči.</p><details id="kd"><summary>Zadat klíč</summary><ol><li>Založ si účet na <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener">themoviedb.org</a>.</li><li>V <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">nastavení účtu, oddíl API</a>, si vyžádej klíč pro osobní použití.</li><li>Vlož ho sem. Zůstane jen v tomto prohlížeči.</li></ol>
 <form id="kf"><label for="key">Klíč API nebo přístupový token</label><input id="key" type="password" autocomplete="off" spellcheck="false"><p id="km" role="status"></p><div class="g"><button class="b">Uložit klíč</button></div></form></details>
 <hr><strong>Záloha seznamů</strong><div class="g"><button class="b gh" id="ex">Stáhnout zálohu</button><button class="b gh" id="im">Načíst zálohu</button></div><input id="fi" type="file" accept=".json,application/json" hidden><p id="im2" role="status"></p>
 <small>Tato aplikace používá TMDB a rozhraní TMDB API, ale není společností TMDB schválena ani certifikována.</small></dialog>
-<script src="filmy.js?v=2"></script>
-<script src="aplikace.js?v=2"></script>
+<script src="filmy.js?v=3"></script>
+<script src="aplikace.js?v=3"></script>
 </body></html>

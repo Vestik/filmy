@@ -28,8 +28,57 @@ const LS=k=>{try{return JSON.parse(localStorage.getItem('filmy.'+k))}catch{retur
 let S=LS('s')||{},ui=LS('ui')||{},view='swipe',tab=ui.tab||'seen',hist=[];
 const film=id=>by.get(id)||(S[id]?.c?{id,t:String(S[id].c.t),o:'',y:+S[id].c.y||'',g:'x',r:'',h:''}:null);
 const keep=()=>{SS('s',S)};
-function put(id,v){if(v)S[id]=v;else delete S[id];keep();counts()}
-function counts(){const v=Object.values(S);$('ns').textContent=v.filter(x=>x.s==='seen').length;$('nn').textContent=v.filter(x=>x.s!=='seen').length}
+function put(id,v){if(v)S[id]=v;else delete S[id];keep();counts();award()}
+function counts(){$('na').textContent=ACH.filter(a=>got(a)).length;const v=Object.values(S);$('ns').textContent=v.filter(x=>x.s==='seen').length;$('nn').textContent=v.filter(x=>x.s!=='seen').length}
+
+// ---- odznaky: [id, název, popis, obrázek, cíl, kolik už mám]
+const isSeen=f=>S[f.id]?.s==='seen',nSeen=t=>F.filter(f=>isSeen(f)&&t(f)).length;
+const all=()=>Object.values(S),seenAll=()=>all().filter(v=>v.s==='seen').length;
+const set=t=>[F.filter(t).length,()=>nSeen(t)],lotr=f=>/^(Pán prstenů|Hobit)/.test(f.t),hp=f=>f.t.startsWith('Harry Potter'),sw=f=>f.t.includes('Star Wars');
+const ACH=[
+['prvni','První klapka','Označ první viděný film','x',1,seenAll],
+['v25','Divák','Viděl jsi 25 filmů','c',25,seenAll],
+['v50','Filmový nadšenec','Viděl jsi 50 filmů','c',50,seenAll],
+['v100','Filmožrout','Viděl jsi 100 filmů','c',100,seenAll],
+['v150','Chodící databáze','Viděl jsi 150 filmů','c',150,seenAll],
+['s100','Rychlý palec','Roztřiď 100 filmů','a',100,()=>all().length],
+['vse','Závěrečné titulky','Roztřiď celou nabídku','x',F.length,()=>F.filter(f=>S[f.id]).length],
+['zanry','Všežravec','Aspoň 3 filmy z každého žánru','n',9,()=>Object.keys(G).filter(g=>g!=='x'&&nSeen(f=>f.g===g)>=3).length],
+['a','Adrenalin','20 akčních filmů','a',20,()=>nSeen(f=>f.g==='a')],
+['s','Kosmonaut','20 sci-fi filmů','s',20,()=>nSeen(f=>f.g==='s')],
+['k','Detektiv','15 krimi a thrillerů','k',15,()=>nSeen(f=>f.g==='k')],
+['c','Bránice v ohrožení','15 komedií','c',15,()=>nSeen(f=>f.g==='c')],
+['d','Kapesníky s sebou','15 dramat','d',15,()=>nSeen(f=>f.g==='d')],
+['h','Pamětník bitev','15 historických a válečných','h',15,()=>nSeen(f=>f.g==='h')],
+['n','Velké dítě','10 animovaných filmů','n',10,()=>nSeen(f=>f.g==='n')],
+['o','Spím při světle','7 hororů','o',7,()=>nSeen(f=>f.g==='o')],
+['cz','Zlatý český fond','15 českých filmů','d',15,()=>nSeen(f=>f.cz)],
+['retro','Ještě na filmovém pásu','10 filmů starších než rok 1980','k',10,()=>nSeen(f=>f.y<1980)],
+['lotr','Tam a zase zpátky','Všechny filmy ze Středozemě','f',...set(lotr)],
+['hp','Absolvent Bradavic','Všechny filmy s Harrym Potterem','f',...set(hp)],
+['sw','Síla je s tebou','Všechny Star Wars v nabídce','s',...set(sw)],
+['nolan','Čas je relativní','Všechny filmy Christophera Nolana v nabídce','s',...set(f=>f.r==='Christopher Nolan')],
+['qt','Královský cheeseburger','Všechny filmy Quentina Tarantina v nabídce','k',...set(f=>f.r==='Quentin Tarantino')],
+['plan','Plány na zimu','Označ 10 filmů jako Chci vidět','n',10,()=>all().filter(v=>v.s==='want').length]];
+const got=a=>a[5]()>=a[4],med=a=>`<span class="med" style="${vars(a[3])}">${art({id:a[0],g:a[3]})}</span>`;
+// oznámení jen u nově získaných; co už bylo splněné dřív, se zapíše potichu
+let known=LS('odznaky'),toastQ=[],toasting=false;
+function award(quiet){const now=ACH.filter(got),fresh=now.filter(a=>!(known||[]).includes(a[0]));if(known&&!fresh.length)return;
+  known=[...(known||[]),...fresh.map(a=>a[0])];SS('odznaky',known);if(!quiet){toastQ.push(...fresh);toast()}}
+function toast(){const a=!toasting&&toastQ.shift();if(!a)return;toasting=true;const t=$('toast');t.className='off';t.innerHTML=med(a)+`<span><small>Nový odznak</small><strong>${a[1]}</strong></span>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>t.className=''));setTimeout(()=>t.className='off',2800);setTimeout(()=>{t.innerHTML='';toasting=false;toast()},3100)}
+function stats(){
+  const done=F.filter(f=>S[f.id]).length,s=seenAll(),n=all().length,p=(a,b)=>b?Math.round(a/b*100):0,bar=(a,b)=>`<div class="bg"><i style="width:${b?Math.min(100,a/b*100):0}%"></i></div>`;
+  const row=(l,t)=>{const b=F.filter(t).length,a=nSeen(t);return`<div class="row"><span>${l}</span>${bar(a,b)}<em>${a} z ${b}</em></div>`};
+  const D={};F.filter(isSeen).forEach(f=>f.r.split(', ').forEach(x=>D[x]=(D[x]||0)+1));const dir=Object.entries(D).sort((a,b)=>b[1]-a[1])[0];
+  const gs=Object.keys(G).filter(g=>g!=='x').sort((a,b)=>nSeen(f=>f.g===b)-nSeen(f=>f.g===a)),top=gs[0];
+  const old=F.filter(isSeen).sort((a,b)=>a.y-b.y)[0],week=all().filter(v=>v.t>Date.now()-6048e5).length;
+  const fact=(l,v)=>`<div><span>${l}</span><strong>${v}</strong></div>`;
+  $('stat').innerHTML=`<div class="big"><b>${p(s,n)} %</b> roztříděných filmů jsi viděl<p style="margin-top:12px">Prošel jsi ${done} z ${F.length} filmů v nabídce.</p>${bar(done,F.length)}</div>
+<div class="facts">${s&&dir?fact('Nejsledovanější žánr',G[top])+fact('Nejčastější režisér',esc(dir[0])+' ('+dir[1]+'×)')+fact('Nejstarší viděný',esc(old.t)+' ('+old.y+')'):''}${fact('Roztříděno za 7 dní',week)}</div>
+<h3>Odznaky: ${ACH.filter(got).length} z ${ACH.length}</h3><div class="ach">${[...ACH].sort((a,b)=>got(b)-got(a)||(got(a)?0:b[5]()/b[4]-a[5]()/a[4])).map(a=>{const o=got(a),v=a[5]();return`<div class="a ${o?'':'no'}">${med(a)}<strong>${a[1]}</strong><small>${a[2]}</small>${o?'<span class="ok">Získáno</span>':`<small>${v} z ${a[4]}</small>${bar(v,a[4])}`}</div>`}).join('')}</div>
+<h3>Viděné podle žánru</h3>${gs.map(g=>row(G[g],f=>f.g===g)).join('')}
+<h3>Viděné podle období</h3>${[['Do roku 1979',0,1979],['1980–1989',1980,1989],['1990–1999',1990,1999],['2000–2009',2000,2009],['2010–2019',2010,2019],['Od roku 2020',2020,9999]].map(([l,a,b])=>row(l,f=>f.y>=a&&f.y<=b)).join('')}`}
 
 // ---- TMDB
 let KEY='';try{KEY=localStorage.getItem('filmy.key')||''}catch{}
@@ -101,6 +150,7 @@ addEventListener('keydown',e=>{if(D.open||view!=='swipe'||/INPUT|SELECT/.test(e.
 // ---- seznamy
 function saveUi(){SS('ui',{tab,g:$('fg').value,d:$('fd').value})}
 function list(){
+  $('stat').hidden=view!=='stat';$('lw').hidden=view==='stat';if(view==='stat')return stats();
   const seen=view==='seen',q=norm($('q').value.trim());
   const all=Object.keys(S).filter(i=>(S[i].s==='seen')===seen).map(film).filter(Boolean);
   const L=all.filter(f=>!q||norm(f.t+' '+f.o+' '+f.r).includes(q)).sort((a,b)=>(S[b.id].s==='want')-(S[a.id].s==='want')||S[b.id].t-S[a.id].t);
@@ -138,6 +188,6 @@ $('kf').onsubmit=async e=>{e.preventDefault();const k=$('key').value.trim();if(!
 $('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='filmy-zaloha.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('im').onclick=()=>$('fi').click();
 $('fi').onchange=async()=>{const f=$('fi').files[0];$('fi').value='';if(!f)return;try{const j=JSON.parse(await f.text());let n=0;for(const[i,v]of Object.entries(j))if(v&&['seen','no','want'].includes(v.s)){S[i]={s:v.s,t:+v.t||0,...(v.c?{c:{t:String(v.c.t),y:String(v.c.y||'')}}:{})};n++}
-  keep();counts();view==='swipe'?draw():list();$('im2').textContent='Načteno filmů: '+n}catch{$('im2').textContent='Tenhle soubor není záloha z aplikace.'}};
-status();counts();show(view);keyUi();if(!KEY)D.showModal();
+  keep();counts();award(true);view==='swipe'?draw():list();$('im2').textContent='Načteno filmů: '+n}catch{$('im2').textContent='Tenhle soubor není záloha z aplikace.'}};
+status();counts();if(!known)award(true);show(view);keyUi();if(!KEY)D.showModal();
 }
