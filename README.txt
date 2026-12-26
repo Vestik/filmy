@@ -20,6 +20,7 @@ Soubory
   filmy.js      seznam filmů, další přidáš jako nový řádek
   aplikace.js   ovládání a načítání z TMDB
   filmy-tmdb.js další filmy z TMDB, vytváří se automaticky
+  peerjs.min.js knihovna PeerJS (licence MIT) pro vybírání ve dvou
   plakaty.js    odkazy na plakáty, vytváří se automaticky
   info/         popisy a herci, vytváří se automaticky
   scripts/plakaty.mjs            stahování dat z TMDB
