@@ -19,7 +19,9 @@ Soubory
   styl.css      vzhled
   filmy.js      seznam filmů, další přidáš jako nový řádek
   aplikace.js   ovládání a načítání z TMDB
-  plakaty.js    data z TMDB, vytváří se automaticky
+  filmy-tmdb.js další filmy z TMDB, vytváří se automaticky
+  plakaty.js    odkazy na plakáty, vytváří se automaticky
+  info/         popisy a herci, vytváří se automaticky
   scripts/plakaty.mjs            stahování dat z TMDB
   .github/workflows/plakaty.yml  spouští stahování každý měsíc a po změně filmy.js
                                  (klíč čte z tajného údaje repozitáře TMDB_KEY)

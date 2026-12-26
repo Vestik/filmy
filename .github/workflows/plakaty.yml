@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Stáhnout plakáty a informace
         env:
           TMDB_KEY: ${{ secrets.TMDB_KEY }}
@@ -24,11 +24,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add -A plakaty.js 2>/dev/null || true
+          for f in plakaty.js filmy-tmdb.js info; do [ -e $f ] && git add -A $f; done
           if git diff --cached --quiet; then echo "Beze změny"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Aktualizace plakátů z TMDB"
+          git commit -m "Aktualizace filmů a plakátů z TMDB"
           git pull --rebase origin main
           git push
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "Pages se sestaví samy"
