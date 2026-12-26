@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viděl, neviděl</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75,800&family=Figtree:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="styl.css">
+</head><body>
+<header><div class="top"><h1>Viděl, neviděl</h1><span><span id="save" role="status"></span><button id="sb">Nastavení</button></span></div>
+<nav aria-label="Zobrazení"><button data-v="swipe">Swipovat</button><button data-v="seen">Viděl <b id="ns">0</b></button><button data-v="no">Neviděl <b id="nn">0</b></button></nav></header>
+<main id="swipe"><div class="filt"><select id="fg" aria-label="Žánr"></select><select id="fd" aria-label="Období"></select></div>
+<div id="stack"></div>
+<div class="act"><button id="undo" aria-label="Vrátit poslední" title="Vrátit poslední"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3" transform="translate(0 -2)"/></svg></button><button id="bl">Neviděl</button><button id="bu">Více info</button><button id="br">Viděl</button></div></main>
+<main id="list" hidden><div class="w"><div class="bar"><input id="q" type="search" placeholder="Hledat film nebo režiséra" aria-label="Hledat"><button class="b" id="rnd">Vyber mi film na večer</button></div>
+<div id="pick" hidden></div>
+<form id="add"><input id="at" placeholder="Přidat vlastní film" aria-label="Název filmu" maxlength="120"><input id="ay" inputmode="numeric" placeholder="Rok" aria-label="Rok" maxlength="4"><button class="b">Přidat</button></form>
+<ul id="ul"></ul><p id="none"></p></div></main>
+<dialog id="set" aria-labelledby="sh"><h2 id="sh">Plakáty z TMDB</h2>
+<ol><li>Založ si účet na <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener">themoviedb.org</a>.</li><li>V <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">nastavení účtu, oddíl API</a>, si vyžádej klíč pro osobní použití.</li><li>Vlož ho sem. Zůstane jen v tomto prohlížeči.</li></ol>
+<form id="kf"><label for="key">Klíč API nebo přístupový token</label><input id="key" type="password" autocomplete="off" spellcheck="false"><p id="km" role="status"></p><div class="g"><button class="b">Uložit klíč</button><button type="button" class="b gh" id="cl">Zavřít</button></div></form>
+<hr><strong>Záloha seznamů</strong><div class="g"><button class="b gh" id="ex">Stáhnout zálohu</button><button class="b gh" id="im">Načíst zálohu</button></div><input id="fi" type="file" accept=".json,application/json" hidden><p id="im2" role="status"></p>
+<small>Tato aplikace používá TMDB a rozhraní TMDB API, ale není společností TMDB schválena ani certifikována.</small></dialog>
+<script src="filmy.js"></script>
+<script src="aplikace.js"></script>
+</body></html>

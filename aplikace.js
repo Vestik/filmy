@@ -1,0 +1,135 @@
+{
+const G={a:'Akční',s:'Sci-fi',f:'Fantasy a pohádka',d:'Drama',k:'Krimi a thriller',c:'Komedie',o:'Horor',n:'Animovaný',h:'Historický a válečný',x:'Přidaný'};
+// barvy: obloha, světlo, předmět, tmavá
+const P={a:['#ff6a2b','#ffd34d','#b3231c','#4d1010'],s:['#1c3f94','#8fd0ff','#ff6f91','#0c1b4a'],f:['#6a3fa0','#ffc6e0','#3c2170','#24124a'],d:['#2f8f9d','#ffe3b0','#e2583e','#0e3d47'],k:['#3b4a5a','#f3e9c8','#1d2733','#11181f'],c:['#ffc928','#ffffff','#e23b3b','#6e2409'],o:['#5a1f3d','#ffb35c','#1c0914','#260c1b'],n:['#4bb8ea','#ffffff','#ff5d5d','#0f4a73'],h:['#d98a4e','#ffe9b8','#8a4322','#47200f'],x:['#d6456a','#ffe0e6','#7d1335','#4a0a20']};
+const rays=(n,cx,cy,r,f)=>Array.from({length:n},(_,i)=>{const a=i*2*Math.PI/n,b=a+Math.PI/n;return`<path fill="${f}" d="M${cx} ${cy}L${cx+r*Math.cos(a)} ${cy+r*Math.sin(a)}L${cx+r*Math.cos(b)} ${cy+r*Math.sin(b)}Z"/>`}).join('');
+const A={
+a:([a,b,c,d])=>`${rays(14,200,190,420,b+'66')}<circle cx="200" cy="190" r="92" fill="${b}"/><path fill="${d}" d="M-60 300H460V460H-60Z"/><path stroke="${b}" stroke-width="8" stroke-dasharray="46 34" d="M-60 352H460"/><path fill="${c}" d="M70 272q4-34 42-38l40-46q8-9 22-9h70q14 0 24 10l38 40q36 4 40 43v18H70z"/><path fill="#fff" opacity=".85" d="M166 200h40v32h-68zM218 200h28l30 32h-58z"/><path fill="#fff" opacity=".25" d="M112 234h184l10 10H100z"/><g fill="#1c0a0a"><circle cx="124" cy="290" r="30"/><circle cx="292" cy="290" r="30"/></g><g fill="${b}"><circle cx="124" cy="290" r="13"/><circle cx="292" cy="290" r="13"/></g>`,
+s:([a,b,c,d])=>`<g fill="#fff">${[[40,60],[330,50],[90,190],[366,180],[24,300],[300,330],[180,34],[130,110],[380,290],[250,72]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${2+i%3}"/>`).join('')}</g><circle cx="230" cy="180" r="104" fill="${c}"/><path fill="${d}" opacity=".35" d="M230 76a104 104 0 1 1-80 170 120 120 0 0 0 80-170z"/><path fill="none" stroke="${b}" stroke-width="13" d="M134 214C52 262 40 292 96 284c80-10 268-112 262-164-2-18-34-14-56-6"/><path fill="${d}" d="M-60 340q240-70 520 10v120H-60z"/><g transform="translate(92 118) rotate(28)"><path fill="#fff" d="M0-52q24 26 20 74h-40q-4-48 20-74z"/><circle cy="-10" r="8" fill="${a}"/><path fill="${c}" d="M-20 6l-15 26 15-6zM20 6l15 26-15-6z"/><path fill="#ffd34d" d="M-11 24h22L0 58z"/></g>`,
+f:([a,b,c,d])=>`<circle cx="290" cy="110" r="58" fill="${b}"/><path fill="#8b5cc0" d="M-60 300L60 150l70 90 80-130 110 150 60-60 100 120v140H-60z"/><path fill="${c}" d="M96 330V210l-8-4v-16h12v8h10v-8h12v8h10v-8h12v16l-6 4v40h24V150l-8-4v-18h14v9h12v-9h14v9h12v-9h14v18l-8 4v100h24v-50l-6-4v-16h12v8h10v-8h12v8h10v-8h12v16l-8 4v124z"/><path fill="${b}" d="M172 172h12v20h-12zM116 236h10v18h-10zM240 226h10v18h-10zM166 330v-42q14-22 28 0v42z"/><path fill="${c}" d="M150 128l33-54 33 54z"/><path stroke="${c}" stroke-width="3" d="M183 76V50"/><path fill="#ff7bb0" d="M184 50l26 8-26 9z"/><path fill="${d}" d="M-60 330q130-50 250-10t270-20v160H-60z"/>`,
+d:([a,b,c,d])=>`<path fill="${b}" opacity=".28" d="M262 92L110 330h310z"/><path fill="${d}" d="M-60 330H460v130H-60z"/><path fill="#1c6672" d="M-60 330V170H20v-40h70v90h50v110zM340 330V150h50v40h70v140z"/><path stroke="${d}" stroke-width="9" fill="none" stroke-linecap="round" d="M322 334V112q0-34-34-34h-22"/><path fill="${d}" d="M236 92q26-28 52 0z"/><circle cx="262" cy="96" r="13" fill="${b}"/><path fill="${c}" d="M84 214q10-72 92-76 82 4 92 76-15-14-30 0-16-14-31 0-16-14-31 0-15-14-31 0-16-14-31 0-15-14-30 0z"/><path stroke="${d}" stroke-width="5" d="M176 138v94"/><path fill="${d}" d="M150 336l6-60q-4-34 22-38 28 4 24 40l4 58z"/><circle cx="178" cy="224" r="17" fill="${d}"/><g stroke="#fff" stroke-width="3" opacity=".6" stroke-linecap="round">${[[40,60],[110,40],[190,60],[330,40],[370,120],[30,150],[60,250],[310,240],[140,96]].map(([x,y])=>`<path d="M${x} ${y}l-8 24"/>`).join('')}</g>`,
+k:([a,b,c,d])=>`<g fill="${b}" opacity=".8">${[0,1,2,3,4,5,6,7,8].map(i=>`<path d="M-60 ${20+i*42}L460 ${-20+i*42}v20L-60 ${40+i*42}z"/>`).join('')}</g><path fill="${c}" d="M60 460q4-130 92-150l48 20 48-20q88 20 92 150z"/><path fill="${d}" d="M152 310l48 60 48-60 14 30-62 90-62-90z"/><path fill="#c98f6b" d="M154 190h92v70q-10 50-46 52-36-2-46-52z"/><path fill="${d}" opacity=".6" d="M154 190h92v34h-92z"/><path fill="${c}" d="M84 192q116 38 232 0-10-18-52-20l-12-66q-6-26-52-14-46-12-52 14l-12 66q-42 2-52 20z"/><path fill="#c23b34" d="M138 158q62 20 124 0l3 18q-65 20-130 0z"/>`,
+c:([a,b,c,d])=>`<circle cx="200" cy="190" r="160" fill="#ffe07a"/><g fill="#fff4d2" stroke="#e8b04a" stroke-width="4">${[[120,150],[160,120],[205,108],[250,124],[284,152],[146,176],[196,152],[242,166],[270,184],[118,186],[172,190],[222,192],[92,84],[310,76],[214,48]].map(([x,y])=>`<path d="M${x-22} ${y}q-6-22 16-22 8-16 24-4 20 2 12 22 6 20-16 20-14 12-24-2-14 0-12-14z"/>`).join('')}</g><path fill="#fff" d="M94 196h212l-24 176H118z"/><path fill="${c}" d="M94 196h32l16 176h-24zM158 196h28l4 176h-24zM214 196h28l-8 176h-24zM274 196h32l-24 176h-24z"/><path fill="${d}" opacity=".18" d="M240 196h66l-24 176h-52z"/><path fill="${d}" opacity=".85" d="M-60 372H460v90H-60z"/>`,
+o:([a,b,c,d])=>`<circle cx="270" cy="130" r="82" fill="${b}"/><path fill="${c}" opacity=".5" d="M-60 170q90-34 170-8t150-4 200 6v24q-120 20-230 6T-60 210z"/><path fill="${c}" d="M-60 350q150-90 270-70 130 0 250 80v100H-60zM130 300V190l-16 4 56-66 24 28V96l-10 2 28-46 28 46-10-2v84l30-26 48 56-14-2v90z"/><path fill="${b}" d="M206 112h12v22h-12zM150 214h18v26h-18zM246 214h18v26h-18zM196 300v-50q14-20 28 0v50z"/><path stroke="${c}" stroke-width="9" fill="none" stroke-linecap="round" d="M52 330V200M52 250L16 206M52 226l36-46M52 206L34 160M16 206l-2-26M88 180l2-28"/><g fill="${c}"><path d="M96 74q12-14 20 0 8-14 20 0-10-2-20 12-10-14-20-12zM330 52q10-12 17 0 7-12 17 0-9-2-17 10-8-12-17-10z"/></g>`,
+n:([a,b,c,d])=>`<g fill="#fff"><path d="M-10 150q8-34 44-26 20-32 52-8 38-4 34 34zM270 90q6-26 36-20 18-24 42-6 32-2 28 26z"/></g><path fill="${c}" d="M200 40c76 0 116 52 108 112-6 48-52 84-80 118h-56c-28-34-74-70-80-118C84 92 124 40 200 40z"/><path fill="#ffd34d" d="M200 40c30 0 44 52 42 112-2 48-14 84-24 118h-36c-10-34-22-70-24-118-2-60 12-112 42-112z"/><path fill="${d}" opacity=".16" d="M200 40c76 0 116 52 108 112-6 48-52 84-80 118h-14c60-80 80-160-14-230z"/><path stroke="${d}" stroke-width="4" d="M174 270l8 34M226 270l-8 34"/><path fill="#8a4b22" d="M176 304h48l-6 38h-36z"/><path fill="#5fb65a" d="M-60 392q120-60 250-20t270-26v120H-60z"/><path fill="#fff" d="M280 300q8-22 34-16 14-22 38-4 26-2 24 20z"/>`,
+h:([a,b,c,d])=>`<circle cx="200" cy="200" r="130" fill="${b}"/><path fill="${c}" d="M56 150L200 66l144 84v20H56z"/><path fill="${d}" opacity=".35" d="M96 150l104-60 104 60z"/><g fill="${c}">${[72,130,188,246,304].map(x=>`<path d="M${x-4} 176h32v10h-4v128h4v12h-32v-12h4V186h-4z"/>`).join('')}</g><g fill="${d}" opacity=".35">${[72,130,188,246,304].map(x=>`<path d="M${x+14} 186h10v128h-10z"/>`).join('')}</g><path fill="${c}" d="M44 326h312v18H44zM28 344h344v20H28z"/><path fill="${d}" d="M-60 364H460v100H-60z"/>`,
+x:([a,b,c,d])=>`<circle cx="200" cy="200" r="140" fill="${b}"/><path fill="${c}" d="M90 180h220v140H90z"/><path fill="${d}" d="M84 134l214-46 8 38-214 46z"/><path fill="#fff" d="M118 127l32-7 14 34-32 7zM182 113l32-7 14 34-32 7zM246 99l32-7 14 34-32 7z"/><path fill="${d}" d="M-60 344H460v120H-60z"/>`};
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const F=RAW.split('\n').map(l=>{const[t,o,y,g,r,h,cz,cast]=l.split('|');return{t,o,y:+y,g,r,h,cz:!!cz,cast,id:slug(o||t)+'-'+y}});
+const by=new Map(F.map(f=>[f.id,f]));
+const vars=g=>P[g].map((c,i)=>`--c${i+1}:${c}`).join(';');
+const art=f=>{let n=0;for(const c of f.id)n=(n*31+c.charCodeAt(0))%997;const z=1+(n%3)*.12;return`<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="translate(200 210) scale(${n%2?-z:z} ${z}) translate(-200 -210)">${A[f.g](P[f.g])}</g></svg>`};
+const csfd=f=>'https://www.csfd.cz/hledat/?q='+encodeURIComponent(f.t);
+
+// ---- uložený stav: id -> {s:'seen'|'no'|'want',t,c?}
+const LS=k=>{try{return JSON.parse(localStorage.getItem('filmy.'+k))}catch{return null}},SS=(k,v)=>{try{localStorage.setItem('filmy.'+k,JSON.stringify(v))}catch{}};
+let S=LS('s')||{},ui=LS('ui')||{},view=ui.view||'swipe',hist=[];
+const film=id=>by.get(id)||(S[id]?.c?{id,t:String(S[id].c.t),o:'',y:+S[id].c.y||'',g:'x',r:'',h:''}:null);
+const keep=()=>{SS('s',S)};
+function put(id,v){if(v)S[id]=v;else delete S[id];keep();counts()}
+function counts(){const v=Object.values(S);$('ns').textContent=v.filter(x=>x.s==='seen').length;$('nn').textContent=v.filter(x=>x.s!=='seen').length}
+
+// ---- TMDB
+let KEY='';try{KEY=localStorage.getItem('filmy.key')||''}catch{}
+let T=LS('tmdb')||{};const wait={},info={};
+const status=m=>$('save').textContent=m||(KEY?'':'Bez plakátů');
+async function api(path,q={}){const u=new URL('https://api.themoviedb.org/3/'+path),h={accept:'application/json'};for(const k in q)u.searchParams.set(k,q[k]);
+  if(KEY.length>60)h.Authorization='Bearer '+KEY;else u.searchParams.set('api_key',KEY);
+  const r=await fetch(u,{headers:h});if(!r.ok)throw Error(r.status);return r.json()}
+// najde film na TMDB a zapamatuje si jeho číslo a plakát
+function find(f){if(T[f.id])return Promise.resolve(T[f.id]);if(!KEY)return Promise.resolve(null);
+  return wait[f.id]??=(async()=>{try{
+    const go=async(query,y)=>(await api('search/movie',{query,include_adult:'false',language:'en-US',...(y?{year:y}:{})})).results||[];
+    const names=[norm(f.t),norm(f.o)].filter(Boolean);let L=[];
+    for(const[n,y]of[[f.o||f.t,f.y],[f.t,f.y],[f.o||f.t,0]]){L=await go(n,y);if(f.y&&!y)L=L.filter(m=>Math.abs(+(m.release_date||'').slice(0,4)-f.y)<2);if(L.length)break}
+    const m=L.find(m=>names.includes(norm(m.title))||names.includes(norm(m.original_title)))||L[0];
+    status();if(!m)return T[f.id]={id:0,p:''};T[f.id]={id:m.id,p:m.poster_path||''};SS('tmdb',T);return T[f.id]}
+  catch(e){status(e.message==='401'?'Klíč TMDB neplatí':'Plakáty se nenačetly');return null}finally{delete wait[f.id]}})()}
+const pic=(p,w)=>'https://image.tmdb.org/t/p/'+w+p;
+async function poster(el,f,w){const m=await find(f);if(!m?.p||!el.isConnected)return;const i=new Image();i.alt='';i.draggable=false;i.onload=()=>{if(!el.isConnected)return;el.querySelector('svg')?.replaceWith(i);el.classList.add('p')};i.src=pic(m.p,w)}
+async function details(f){const m=await find(f);if(!m?.id)return null;return info[f.id]??=await api('movie/'+m.id,{language:'cs-CZ',append_to_response:'credits'})}
+
+// ---- swipování
+const order=F.map(f=>[Math.random(),f]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+let cur=null,flying=false;
+$('fg').innerHTML='<option value="">Všechny žánry</option><option value="cz">České filmy</option>'+Object.entries(G).filter(([k])=>k!=='x').map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('fd').innerHTML='<option value="">Všechny roky</option><option value="2020">Od roku 2020</option><option value="2010">2010–2019</option><option value="2000">2000–2009</option><option value="1990">1990–1999</option><option value="1980">1980–1989</option><option value="0">Do roku 1979</option>';
+$('fg').value=ui.g||'';$('fd').value=ui.d||'';
+const okF=f=>{const g=$('fg').value,d=$('fd').value;return(!g||(g==='cz'?f.cz:f.g===g))&&(!d||(d==='0'?f.y<1980:d==='2020'?f.y>=2020:f.y>=+d&&f.y<+d+10))};
+const html=(f,on)=>`<article class="card ${on?'on':'back'}" style="${vars(f.g)}" ${on?'':'aria-hidden="true"'}>${art(f)}<div class="info"><h2>${esc(f.t)}</h2></div>${on?'<span class="st t r">Viděl</span><span class="st t l">Neviděl</span><span class="st t u">Více info</span>':''}</article>`;
+function draw(first){
+  const L=order.filter(f=>!S[f.id]&&okF(f));
+  if(first&&!S[first.id]){const i=L.indexOf(first);if(i>0)L.splice(i,1);if(i)L.unshift(first)}
+  cur=L[0]||null;$('bu').textContent='Více info';
+  $('stack').innerHTML=cur?(L[1]?html(L[1]):'')+html(cur,1):`<div class="empty"><h2>${$('fg').value||$('fd').value?'Tenhle výběr máš hotový':'Prošel jsi všechno'}</h2><p>${$('fg').value||$('fd').value?'Zkus jiný žánr nebo období.':'Další filmy si můžeš přidat ručně v seznamech Viděl a Neviděl.'}</p>${$('fg').value||$('fd').value?'<button class="b" id="clr">Zobrazit všechny filmy</button>':''}</div>`;
+  if($('clr'))$('clr').onclick=()=>{$('fg').value=$('fd').value='';saveUi();draw()};
+  for(const b of['bl','bu','br'])$(b).disabled=!cur;$('undo').disabled=!hist.length;
+  if(!cur)return;const on=$('stack').querySelector('.on'),bk=$('stack').querySelector('.back');drag(on);poster(on,cur,'w780');
+  if(bk)poster(bk,L[1],'w780');for(const f of L.slice(2,5))find(f).then(m=>{if(m?.p)new Image().src=pic(m.p,'w780')})}
+function tint(c,x,y){const u=y<-40&&-y>Math.abs(x);c.querySelector('.r').style.opacity=!u&&x>0?Math.min(1,x/90):0;c.querySelector('.l').style.opacity=!u&&x<0?Math.min(1,-x/90):0;c.querySelector('.u').style.opacity=u?Math.min(1,-y/110):0}
+function decide(s){
+  if(!cur||flying)return;flying=true;const f=cur,c=$('stack').querySelector('.on'),x=s==='seen'?1:s==='no'?-1:0;
+  closeMore();hist.push(f.id);if(x)tint(c,x*200,0);
+  c.style.transition='transform .24s ease-in';c.style.transform=x?`translate(${x*130}%,20px) rotate(${x*20}deg)`:'translateY(-130%)';
+  setTimeout(()=>{flying=false;put(f.id,{s,t:Date.now()});draw()},matchMedia('(prefers-reduced-motion:reduce)').matches?0:230)}
+function drag(c){let p=null,sx,sy,x=0,y=0;
+  c.onpointerdown=e=>{if(e.target.closest('a')||p!==null||flying||e.button)return;p=e.pointerId;sx=e.clientX;sy=e.clientY;x=y=0;c.setPointerCapture(p);c.style.transition='none'};
+  c.onpointermove=e=>{if(e.pointerId!==p)return;x=e.clientX-sx;y=e.clientY-sy;c.style.transform=`translate(${x}px,${y}px) rotate(${x/18}deg)`;tint(c,x,y)};
+  const end=e=>{if(e.pointerId!==p)return;p=null;
+    if(e.type==='pointerup'){if(y<-110&&-y>Math.abs(x)){c.style.transition='transform .2s';c.style.transform='';tint(c,0,0);return more()};if(Math.abs(x)>90)return decide(x>0?'seen':'no')}
+    c.style.transition='transform .2s';c.style.transform='';tint(c,0,0)};
+  c.onpointerup=c.onpointercancel=end}
+function closeMore(){$('more')?.remove();$('bu').textContent='Více info'}
+function more(){if(!cur||flying||$('more'))return;const f=cur,m=document.createElement('section');m.id='more';m.style=vars(f.g);m.setAttribute('aria-label','Informace o filmu');
+  const row=(k,v)=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:'';
+  m.innerHTML=`<button id="grab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>Zpět na kartu</button><div><h2>${esc(f.t)}</h2><p class="h">${esc(f.h)}</p><p id="ov"></p><dl>${row('Originální název',f.o)}${row('Rok',f.y)}${row('Žánr',G[f.g])}${row('Režie',f.r)}${row(f.g==='n'?'Hlasy v originále':'Hrají',f.cast)}</dl><div class="g"><button class="b" id="wt">Chci vidět</button><a class="b" href="${csfd(f)}" target="_blank" rel="noopener">Najít na ČSFD</a></div></div>`;
+  $('stack').append(m);$('bu').textContent='Zavřít info';$('grab').onclick=closeMore;$('wt').onclick=()=>decide('want');
+  details(f).then(x=>{if(!x||!m.isConnected)return;m.querySelector('#ov').textContent=x.overview||'';
+    const c=(x.credits?.cast||[]).slice(0,8).map(p=>p.name+(p.character?' ('+p.character+')':'')).join(', '),n=(+x.vote_average||0).toLocaleString('cs',{maximumFractionDigits:1});
+    m.querySelector('dl').innerHTML=row('Hodnocení na TMDB',x.vote_count?n+' z 10':'')+row('Délka',x.runtime?x.runtime+' min':'')+row('Originální název',x.original_title!==f.t?x.original_title:'')+row('Rok',f.y)+row('Žánr',(x.genres||[]).map(g=>g.name).join(', ')||G[f.g])+row('Země',(x.production_countries||[]).map(c=>c.name).join(', '))+row('Režie',f.r)+row(f.g==='n'?'Hlasy v originále':'Hrají',c||f.cast)}).catch(()=>{});
+  let y=null;const g=$('grab');g.onpointerdown=e=>{y=e.clientY;g.setPointerCapture(e.pointerId)};g.onpointermove=e=>{if(y!==null)m.style.transform=`translateY(${Math.max(0,e.clientY-y)}px)`};g.onpointerup=g.onpointercancel=e=>{if(y===null)return;const d=e.clientY-y;y=null;m.style.transform='';if(d>60)closeMore()}}
+function undo(){if(flying||!hist.length)return;const id=hist.pop();put(id,null);draw(by.get(id))}
+$('br').onclick=()=>decide('seen');$('bl').onclick=()=>decide('no');$('bu').onclick=()=>$('more')?closeMore():more();$('undo').onclick=undo;
+$('fg').onchange=$('fd').onchange=()=>{saveUi();draw()};
+addEventListener('keydown',e=>{if(D.open||view!=='swipe'||/INPUT|SELECT/.test(e.target.tagName))return;const k={ArrowRight:'seen',ArrowLeft:'no'}[e.key];if(e.key==='ArrowUp'){e.preventDefault();more()}else if(e.key==='ArrowDown'||e.key==='Escape')closeMore();else if(k){e.preventDefault();if(!e.repeat)decide(k)}else if(e.key==='Backspace'){e.preventDefault();undo()}});
+
+// ---- seznamy
+function saveUi(){SS('ui',{view,g:$('fg').value,d:$('fd').value})}
+function list(){
+  const seen=view==='seen',q=norm($('q').value.trim());
+  const all=Object.keys(S).filter(i=>(S[i].s==='seen')===seen).map(film).filter(Boolean);
+  const L=all.filter(f=>!q||norm(f.t+' '+f.o+' '+f.r).includes(q)).sort((a,b)=>(S[b.id].s==='want')-(S[a.id].s==='want')||S[b.id].t-S[a.id].t);
+  $('ul').innerHTML=L.map(f=>{const w=S[f.id].s==='want',n=esc(f.t);return`<li data-id="${esc(f.id)}"><span class="sw" style="${vars(f.g)}">${art(f)}</span><div><strong><a href="${csfd(f)}" target="_blank" rel="noopener">${n}</a></strong><small>${[f.y,f.g==='x'?'':G[f.g]].filter(Boolean).join(' · ')}</small></div>${seen?'':`<button class="star" data-a="want" aria-pressed="${w}" aria-label="Chci vidět: ${n}" title="Chci vidět">${w?'★':'☆'}</button>`}<button data-a="move" aria-label="Přesunout ${n} mezi ${seen?'neviděné':'viděné'}">${seen?'Neviděl':'Viděl'}</button><button data-a="del" aria-label="Odebrat ${n}" title="Odebrat ze seznamu">✕</button></li>`}).join('');
+  thumbs(L);
+  $('none').textContent=L.length?'':q?'Nic takového v tomhle seznamu není.':seen?'Zatím nic. Swipni doprava film, který jsi viděl.':'Zatím nic. Swipni doleva film, který jsi neviděl, nebo si ho v informacích označ jako Chci vidět.';
+  $('rnd').hidden=seen||!all.length}
+let run=0;
+async function thumbs(L){const me=++run,E=new Map([...$('ul').children].map(li=>[li.dataset.id,li.querySelector('.sw')])),Q=[...L];
+  await Promise.all([1,2,3,4].map(async()=>{while(Q.length&&me===run){const f=Q.shift();await poster(E.get(f.id),f,'w92')}}))}
+$('ul').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('li').dataset.id,v=S[id];if(!v)return;
+  if(b.dataset.a==='del'){hist=hist.filter(h=>h!==id);put(id,null)}else put(id,{...v,s:b.dataset.a==='want'?(v.s==='want'?'no':'want'):v.s==='seen'?'no':'seen',t:b.dataset.a==='want'?v.t:Date.now()});list()};
+$('q').oninput=list;
+$('rnd').onclick=()=>{let L=Object.keys(S).filter(i=>S[i].s==='want');if(!L.length)L=Object.keys(S).filter(i=>S[i].s==='no');const last=$('pick').dataset.id;if(L.length>1)L=L.filter(i=>i!==last);const f=film(L[Math.floor(Math.random()*L.length)]);if(!f)return;
+  $('pick').dataset.id=f.id;$('pick').style=vars(f.g);$('pick').hidden=false;$('pick').innerHTML=`<h2>${esc(f.t)}</h2><p>${[f.y,f.r&&'režie '+esc(f.r)].filter(Boolean).join(', ')}</p><p>${esc(f.h)}</p>`;$('rnd').textContent='Vyber jiný'};
+$('add').onsubmit=e=>{e.preventDefault();const t=$('at').value.trim(),y=$('ay').value.replace(/\D/g,'');if(!t)return $('at').focus();
+  const n=norm(t),k=F.find(f=>(norm(f.t)===n||norm(f.o)===n)&&(!y||f.y==y)),id=k?k.id:('vlastni-'+(slug(t)||Date.now())+(y?'-'+y:'')).slice(0,180),v={s:view==='seen'?'seen':'want',t:Date.now()};
+  if(!k)v.c={t,y};put(id,v);$('add').reset();$('q').value='';list()};
+function show(v){view=v;$('swipe').hidden=v!=='swipe';$('list').hidden=v==='swipe';$('pick').hidden=true;$('rnd').textContent='Vyber mi film na večer';
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));saveUi();v==='swipe'?draw(cur):list()}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b&&!flying){$('q').value='';show(b.dataset.v);scrollTo(0,0)}};
+
+
+// ---- nastavení a záloha
+const D=$('set');$('sb').onclick=()=>D.showModal();$('cl').onclick=()=>D.close();
+$('kf').onsubmit=async e=>{e.preventDefault();const k=$('key').value.trim();if(!k)return;$('km').textContent='Ověřuji…';const old=KEY;KEY=k;
+  try{await api('configuration')}catch(x){KEY=old;$('km').textContent=x.message==='401'?'TMDB tenhle klíč nepřijalo. Zkontroluj, že je zkopírovaný celý.':'TMDB se nepodařilo zavolat. Zkontroluj připojení k internetu.';return}
+  try{localStorage.setItem('filmy.key',k)}catch{}
+  $('key').value='';$('km').textContent='Klíč funguje.';status();view==='swipe'?draw(cur):list();setTimeout(()=>D.close(),700)};
+$('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='filmy-zaloha.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('im').onclick=()=>$('fi').click();
+$('fi').onchange=async()=>{const f=$('fi').files[0];$('fi').value='';if(!f)return;try{const j=JSON.parse(await f.text());let n=0;for(const[i,v]of Object.entries(j))if(v&&['seen','no','want'].includes(v.s)){S[i]={s:v.s,t:+v.t||0,...(v.c?{c:{t:String(v.c.t),y:String(v.c.y||'')}}:{})};n++}
+  keep();counts();view==='swipe'?draw():list();$('im2').textContent='Načteno filmů: '+n}catch{$('im2').textContent='Tenhle soubor není záloha z aplikace.'}};
+status();counts();show(view);if(!KEY)D.showModal();
+}
