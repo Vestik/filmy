@@ -187,18 +187,18 @@ $('pb').onclick=()=>{if(flying)return;if(view!=='swipe')return history.back();hi
 $('bk').onclick=()=>history.back();
 addEventListener('popstate',e=>show(e.state?.p?tab:'swipe'));if(history.state?.p)view=tab;
 
-// ---- vybírání ve dvou: telefony se propojí přímo (WebRTC), server PeerJS je jen seznámí
-// duo: {code, host, me, deck:[id], mine:{id:1|0}, their:{id:1|0}, skip:[id], hist:[id], shown:[id], t}
-const PRE='videl-nevidel-',ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>ABC[x%ABC.length]).join('');
+// ---- vybírání ve dvou: hlasy se předávají přes veřejné zprostředkovatele MQTT (stačí, když funguje jeden)
+// duo: {code, host, me, deck:[id], mine:{id:1|0}, their:{id:1|0}, skip:[id], hist:[id], shown:[id], mate, seq, t}
+const MQ=window.MQ||[['broker.emqx.io',8084,'/mqtt',true],['broker.hivemq.com',8884,'/mqtt',true]];
+const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>ABC[x%ABC.length]).join('');
 const okCode=s=>{s=String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return s.length===5&&[...s].every(x=>ABC.includes(x))?s:''};
-let peer=null,conn=null,live=false,beat=0,retry=0,note2='',gen=0;
+let links=[],live=false,heard=0,beat=0,note2='',gen=0,joined=false,talk=0;
 const duoSave=()=>{if(duo){duo.t=Date.now();SS('duo',duo)}else try{localStorage.removeItem('filmy.duo')}catch{}};
 const matches=()=>duo?duo.deck.filter(i=>duo.mine[i]===1&&duo.their[i]===1):[];
 function duoList(){const sk=new Set(duo.skip),L=duo.deck.filter(i=>!(i in duo.mine)&&!sk.has(i)).map(i=>by.get(i));
   // na každý druhý tah přednostně film, který už druhý chce, ať se shody najdou rychleji
   if(Object.keys(duo.mine).length%2){const i=L.findIndex(f=>duo.their[f.id]===1);if(i>0)L.unshift(L.splice(i,1)[0])}return L}
-function say(o){try{if(conn?.open)conn.send(o)}catch{}}
-function vote(id,v){if(v===null)delete duo.mine[id];else duo.mine[id]=v;duoSave();say({k:'v',id,v});duoUi();check()}
+function vote(id,v){if(v===null)delete duo.mine[id];else duo.mine[id]=v;duoSave();tell();duoUi();check()}
 function check(){if(!duo)return;const M=$('match'),n=matches().find(i=>!duo.shown.includes(i));if(!n||M.open)return;
   duo.shown.push(n);duoSave();const f=by.get(n),p=Z?.[n]?.p;
   M.innerHTML=`<h2 id="mh" tabindex="-1" autofocus>Shoda!</h2>${p?`<img alt="" src="${pic(p,'w342')}">`:`<span class="sw" style="${vars(f.g)}">${art(f)}</span>`}<strong>${esc(f.t)} (${f.y})</strong><p>Tenhle film chcete vidět oba.</p><div class="g"><button class="b" id="mg">Swipovat dál</button><button class="b gh" id="ms">Zobrazit shody</button></div>`;
@@ -206,56 +206,64 @@ function check(){if(!duo)return;const M=$('match'),n=matches().find(i=>!duo.show
 $('match').onclose=()=>setTimeout(check,250);
 function duoUi(){const b=$('duob'),n=matches().length;b.hidden=!duo;$('tb').setAttribute('aria-pressed',!!duo);if(!duo)return;
   b.className=live?'':'off';b.textContent=(live?'Propojeno':note2||'Čekám na druhého')+' · shody: '+n;
-  const s=$('ds');if(s){s.textContent=live?'Jste propojení, můžete swipovat.':note2||(duo.host?'Čekám, až se druhý připojí.':'Připojuji se…');$('dn').textContent=n?'Shody: '+n:'Zatím žádná shoda';
+  const s=$('ds');if(s){s.textContent=live?'Jste propojení, můžete swipovat.':note2||(!links.some(l=>l.on)?'Připojuji se…':'Čekám, až se druhý připojí.');$('dn').textContent=n?'Shody: '+n:'Zatím žádná shoda';
     $('dl2').innerHTML=matches().map(i=>{const f=by.get(i);return`<li><span class="sw" style="${vars(f.g)}">${Z?.[i]?.p?`<img loading="lazy" alt="" src="${pic(Z[i].p,'w92')}">`:art(f)}</span><div><strong><a href="${csfd(f)}" target="_blank" rel="noopener">${esc(f.t)}</a></strong><small>${f.y} · ${G[f.g]}</small></div></li>`}).join('')}}
 const link=()=>location.origin+location.pathname+'#spolu-'+duo.code;
 function duoOpen(msg){const d=$('duo'),head=`<div class="ph"><h2 id="dh" tabindex="-1" autofocus>Film ve dvou</h2><button class="b gh" id="dx">Zavřít</button></div>`;
-  if(duo){d.innerHTML=head+`${duo.host?`<p>Pošli druhému odkaz, nebo ať zadá tenhle kód:</p><div id="code">${duo.code}</div><div class="g"><button class="b" id="sh2">Poslat odkaz</button></div><hr>`:`<p>Místnost <strong>${duo.code}</strong></p>`}<p id="ds" role="status"></p><strong id="dn"></strong><ul id="dl2"></ul><div class="g" style="margin-top:16px"><button class="b" id="go">Swipovat</button><button class="b gh" id="end">Ukončit</button></div><small>Aplikaci mějte otevřenou oba. Když ji někdo na chvíli zavře, po návratu se zase propojí a nic se neztratí.</small>`;
+  if(duo){d.innerHTML=head+`${duo.host?`<p>Pošli druhému odkaz, nebo ať zadá tenhle kód:</p><div id="code">${duo.code}</div><div class="g"><button class="b" id="sh2">Poslat odkaz</button></div><hr>`:`<p>Místnost <strong>${duo.code}</strong></p>`}<p id="ds" role="status"></p><strong id="dn"></strong><ul id="dl2"></ul><div class="g" style="margin-top:16px"><button class="b" id="go">Swipovat</button><button class="b gh" id="end">Ukončit</button></div><small>Nemusíte swipovat ve stejnou chvíli. Hlasy se předají, jakmile aplikaci otevře i ten druhý.</small>`;
     if(duo.host)$('sh2').onclick=async()=>{const u=link(),b=$('sh2');try{if(navigator.share)await navigator.share({title:'Film ve dvou',text:'Pojď se mnou vybrat film',url:u});else{await navigator.clipboard.writeText(u);b.textContent='Odkaz zkopírován'}}catch(e){if(e.name!=='AbortError')b.textContent=u}};
     $('go').onclick=()=>{d.close();if(view!=='swipe')history.back()};$('end').onclick=()=>{duoEnd();d.close()};duoUi()}
   else{const g=$('fg').innerHTML,y=$('fd').innerHTML;
-    d.innerHTML=head+`<p>Každý swipuje na svém telefonu stejné filmy. Když oba dáte <strong>Chci</strong>, aplikace ohlásí shodu.</p><div class="filt"><label>Žánr<select id="d1">${g}</select></label><label>Roky<select id="d2">${y}</select></label></div><div class="g"><button class="b" id="mk">Založit místnost</button></div><hr><form id="jf"><input id="jc" placeholder="Kód" aria-label="Kód místnosti" maxlength="7" autocomplete="off"><button class="b">Připojit</button></form><p id="jm" role="status"></p><small>Vynechají se filmy, které už jeden z vás viděl. Vaše seznamy se tímhle swipováním nemění.</small>`;
+    d.innerHTML=head+`<p>Každý swipuje na svém telefonu stejné filmy. Když oba dáte <strong>Chci</strong>, aplikace ohlásí shodu.</p><div class="filt"><label>Žánr<select id="d1">${g}</select></label><label>Roky<select id="d2">${y}</select></label></div><div class="g"><button class="b" id="mk">Založit místnost</button></div><hr><form id="jf"><input id="jc" placeholder="Kód" aria-label="Kód místnosti" maxlength="7" autocomplete="off"><button class="b">Připojit</button></form><p id="jm" role="status"></p><small>Vynechají se filmy, které už jeden z vás viděl. Vaše seznamy se tímhle swipováním nemění. Hlasy jdou přes veřejný server bez jmen, jen pod kódem místnosti.</small>`;
     $('d1').value=$('fg').value;$('d2').value=$('fd').value;$('jm').textContent=msg||'';
     $('mk').onclick=()=>{const deck=order.filter(f=>!isSeen(f)&&okF(f,$('d1').value,$('d2').value)).slice(0,400).map(f=>f.id);if(deck.length<5){$('jm').textContent='V tomhle výběru zbývá málo neviděných filmů. Zkus jiný žánr nebo roky.';return}duoNew(rnd(5),true,deck);duoOpen()};
     $('jf').onsubmit=e=>{e.preventDefault();const k=okCode($('jc').value);if(!k){$('jm').textContent='Kód má 5 znaků.';return}duoNew(k,false,[]);duoOpen()}}
   $('dx').onclick=()=>d.close();if(!d.open)d.showModal()}
 $('tb').onclick=()=>duoOpen();$('duob').onclick=()=>duoOpen();
 function duoNew(code,host,deck){duoStop();duo={code,host,me:rnd(12),deck,mine:{},their:{},skip:[],hist:[],shown:[]};duoSave();duoUi();draw();connect()}
-function duoEnd(msg){say({k:'bye'});const p=peer;peer=null;setTimeout(()=>p?.destroy(),300);duoStop();duo=null;duoSave();duoUi();if(view==='swipe')draw();if(msg)duoOpen(msg)}
-function duoStop(){gen++;clearTimeout(retry);clearInterval(beat);live=false;note2='';const c=conn,p=peer;conn=peer=null;try{c?.close()}catch{}try{p?.destroy()}catch{}}
-const lib=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
-function again(ms,msg){if(!duo)return;live=false;note2=msg||'';duoUi();clearTimeout(retry);retry=setTimeout(connect,ms)}
-async function connect(){if(!duo)return;const n2=note2;duoStop();note2=n2;const my=gen,ok=()=>duo&&my===gen;
-  try{await lib()}catch{if(ok())again(5000,'Jsi offline');return}if(!ok())return;
-  const p=peer=new Peer(duo.host?PRE+duo.code:undefined,window.PEER_OPTS||{});
-  p.on('error',e=>{if(!ok())return;if(e.type==='browser-incompatible'){note2='Prohlížeč to neumí';duoUi()}
-    else if(e.type==='peer-unavailable')again(4000,'Druhý tu není, zkouším dál');else if(e.type==='unavailable-id')again(5000,'Obnovuji místnost');else if(!live)again(5000,'Spojení se nedaří, zkouším dál')});
-  p.on('disconnected',()=>{if(ok()&&!p.destroyed)setTimeout(()=>{if(ok()&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch{}},2000)});
-  if(duo.host)p.on('open',()=>{if(ok()){note2='';duoUi()}});
-  if(duo.host)p.on('connection',c=>{if(ok())wire(c,ok)});
-  else p.on('open',()=>{if(!ok())return;const c=p.connect(PRE+duo.code,{reliable:true});wire(c,ok);clearTimeout(retry);retry=setTimeout(()=>{if(ok()&&!live)again(0,'Spojení se nedaří, zkouším dál')},15000)})}
-function wire(c,ok){let last=Date.now(),known=false;
-  const lost=()=>{if(!ok()||conn!==c)return;conn=null;clearInterval(beat);if(duo.host){live=false;note2='Druhý se odpojil';duoUi()}else again(1500,'Spojení vypadlo, obnovuji')};
-  const hi=()=>c.send({k:'hi',me:duo.me,mine:duo.mine,deck:duo.host?duo.deck:null,seen:duo.deck.filter(i=>isSeen(by.get(i)))});
-  c.on('open',()=>{if(!ok())return c.close();if(!duo.host){conn=c;hi()}});
-  c.on('data',d=>{if(!ok()||!d||typeof d!=='object')return;last=Date.now();
-    if(d.k==='full')return duoEnd('V téhle místnosti už dva jsou. Založte si vlastní.');
-    if(d.k==='hi'){const me=String(d.me||'').slice(0,20);
-      // hostitel pustí jen jednoho; toho samého pozná po výpadku znovu
-      if(duo.host&&duo.mate&&duo.mate!==me){c.send({k:'full'});setTimeout(()=>c.close(),500);return}
-      duo.mate=me;known=true;if(duo.host&&conn!==c){const o=conn;conn=c;try{o?.close()}catch{}}
-      if(!duo.host&&Array.isArray(d.deck)&&!duo.deck.length)duo.deck=[...new Set(d.deck)].filter(i=>typeof i==='string'&&by.has(i)).slice(0,400);
-      duo.their={};if(d.mine&&typeof d.mine==='object')for(const i of duo.deck)if(d.mine[i]===1||d.mine[i]===0)duo.their[i]=d.mine[i];
-      const sk=new Set(Array.isArray(d.seen)?d.seen:[]);duo.skip=duo.deck.filter(i=>sk.has(i)||isSeen(by.get(i)));
-      if(duo.host&&!d.re)hi();else if(!duo.host&&!d.re&&!c.told){c.told=1;c.send({k:'hi',re:1,me:duo.me,mine:duo.mine,seen:duo.deck.filter(i=>isSeen(by.get(i)))})}
-      clearTimeout(retry);live=true;note2='';clearInterval(beat);beat=setInterval(()=>{if(conn!==c)return;if(Date.now()-last>16000){try{c.close()}catch{}lost();return}say({k:'p'})},5000);
-      duoSave();duoUi();if(view==='swipe'&&!flying&&!$('more')&&(!cur||duo.skip.includes(cur.id)||!duo.deck.includes(cur.id)))draw();check()}
-    else if(!known||conn!==c)return;
-    else if(d.k==='v'&&duo.deck.includes(d.id)){if(d.v===1||d.v===0)duo.their[d.id]=d.v;else delete duo.their[d.id];duoSave();duoUi();check()}
-    else if(d.k==='bye'){live=false;note2='Druhý skončil';conn=null;clearInterval(beat);duo.over=1;duoSave();if(duo.host)delete duo.mate;else duoStop(),note2='Druhý skončil';duoUi()}});
-  c.on('close',lost);c.on('error',lost)}
-// po návratu do aplikace spojení hned ověřit
-document.addEventListener('visibilitychange',()=>{if(document.hidden||!duo||(duo.over&&!duo.host))return;if(!duo.host&&!live||!peer||peer.destroyed)connect();else if(peer.disconnected)try{peer.reconnect()}catch{connect()}});
+function duoEnd(msg,quiet){if(!quiet&&joined){send('p',{k:'bye',me:duo.me});for(const t of duo.host?['d','h','g']:['g'])send(t,'',true)}
+  const old=links;links=[];setTimeout(()=>old.forEach(shut),400);duoStop();duo=null;duoSave();duoUi();if(view==='swipe')draw();if(msg)duoOpen(msg)}
+const shut=l=>{l.dead=true;clearTimeout(l.w);try{l.c.disconnect()}catch{}};
+function duoStop(){gen++;clearInterval(beat);clearTimeout(talk);live=joined=false;heard=0;note2='';links.forEach(shut);links=[]}
+const lib=()=>window.Paho?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='paho-mqtt.min.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
+const room=()=>'videl-nevidel/v1/'+duo.code+'/';
+function send(t,o,keep){const x=o===''?'':JSON.stringify(o);for(const l of links)if(l.on)try{const q=new Paho.Message(x);q.destinationName=room()+t;q.qos=0;q.retained=!!keep;l.c.send(q)}catch{}}
+// celý stav v jednom řetězci: za každý film z balíčku . nic, 0 nechci, 1 chci, 2 už jsem viděl
+function tell(){if(!duo||!joined||!duo.deck.length)return;duo.seq=Math.max(Date.now(),(duo.seq||0)+1);
+  if(duo.host)send('d',{me:duo.me,deck:duo.deck},true);
+  send(duo.host?'h':'g',{me:duo.me,n:duo.seq,s:(duo.raw||duo.deck).map(i=>i in duo.mine?duo.mine[i]:!by.has(i)||isSeen(by.get(i))?2:'.').join('')},true)}
+async function connect(){if(!duo)return;duoStop();const my=gen,ok=()=>duo&&my===gen;duoUi();
+  try{await lib()}catch{if(ok()){note2='Jsi offline, zkouším dál';duoUi();setTimeout(()=>ok()&&connect(),5000)}return}if(!ok())return;
+  let bad=0;
+  links=MQ.map(([host,port,path,tls])=>{const l={on:false,dead:false};
+    const go=()=>{if(l.dead||!ok())return;const c=l.c=new Paho.Client(host,port,path,'vn-'+rnd(14));
+      const down=()=>{if(l.dead||!ok()||l.c!==c)return;l.on=false;bad++;if(!links.some(x=>x.on)){live=false;if(bad>=MQ.length)note2='Spojení se nedaří, zkouším dál';duoUi()}clearTimeout(l.w);l.w=setTimeout(go,4000)};
+      c.onConnectionLost=down;c.onMessageArrived=q=>{if(!l.dead&&ok())hear(q)};
+      c.connect({useSSL:tls,timeout:8,keepAliveInterval:30,cleanSession:true,mqttVersion:4,onFailure:down,onSuccess:()=>{if(l.dead||!ok()){try{c.disconnect()}catch{}return}
+        l.on=true;note2='';c.subscribe(room()+'#',{qos:0,onSuccess:()=>{if(!ok()||l.dead)return;send('p',{k:'hi',me:duo.me,g:!duo.host});
+          // host místnosti mluví hned; ten druhý nejdřív chvíli poslouchá, jestli už není obsazeno
+          if(duo.host||joined){joined=true;tell()}else{clearTimeout(talk);talk=setTimeout(()=>{if(ok()){joined=true;tell();duoUi()}},2500)}}});duoUi()}})};
+    l.go=go;return l});
+  links.forEach(l=>l.go());
+  beat=setInterval(()=>{if(!ok())return;if(joined)send('p',{k:'p',me:duo.me,g:!duo.host});if(live&&Date.now()-heard>24000){live=false;note2='Druhý má aplikaci zavřenou';duoUi()}},8000)}
+function hear(q){let d;const t=q.destinationName.slice(room().length);try{d=JSON.parse(q.payloadString)}catch{return}
+  if(!d||typeof d!=='object'||typeof d.me!=='string'||d.me===duo.me)return;const now=!q.retained;
+  // druhý host ve stejné místnosti: kdo ještě nemluvil, odejde
+  const guest=t==='g'||t==='p'&&d.g;
+  if(!duo.host&&guest){if(now&&!joined&&d.k!=='hi')duoEnd('V téhle místnosti už dva jsou. Založte si vlastní.',true);else if(now&&joined)t==='g'?tell():d.k==='hi'&&send('p',{k:'p',me:duo.me,g:true});return}
+  if(duo.host&&!guest)return;
+  if(duo.host&&duo.mate&&duo.mate!==d.me&&live)return;
+  if(t==='p'){if(d.k==='bye'){if(d.me!==duo.mate)return;live=false;heard=0;note2='Druhý skončil';if(duo.host)delete duo.mate;else duo.over=1;duoSave();duoUi();return}
+    if(d.k==='hi'){if(joined){send('p',{k:'p',me:duo.me,g:!duo.host});tell()}return}
+    if(duo.mate===d.me)alive();return}
+  if(t==='d'&&!duo.host){duo.mate=d.me;if(!duo.deck.length&&Array.isArray(d.deck)){duo.raw=[...new Set(d.deck.filter(i=>typeof i==='string'))].slice(0,400);duo.deck=duo.raw.filter(i=>by.has(i));if(joined)tell();state()}if(now)alive();return}
+  if(t===(duo.host?'g':'h')&&typeof d.s==='string'){if(duo.mate===d.me&&d.n<=(duo.last||0)){if(now)alive();return}
+    duo.mate=d.me;duo.last=+d.n||0;duo.word=d.s.slice(0,400);if(now)alive();state()}}
+function alive(){heard=Date.now();if(!live){live=true;note2='';duoUi()}}
+function state(){const w=duo.word||'';duo.their={};const sk=[];(duo.raw||duo.deck).forEach((i,n)=>{if(!by.has(i))return;const x=w[n];if(x==='0'||x==='1')duo.their[i]=+x;if(x==='2'||isSeen(by.get(i)))sk.push(i)});duo.skip=sk.filter(i=>!(i in duo.mine));
+  duoSave();duoUi();if(view==='swipe'&&!flying&&!$('more')&&(!cur||duo.skip.includes(cur.id)||!duo.deck.includes(cur.id)))draw();check()}
+// po návratu do aplikace spojení hned obnovit
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!duo||duo.over)return;if(!links.some(l=>l.on))connect();else{send('p',{k:'hi',me:duo.me,g:!duo.host});tell()}});
 function duoLink(){const k=/^#spolu-(.+)$/.exec(location.hash);if(!k)return false;const code=okCode(k[1]);history.replaceState(null,'',location.pathname+location.search);view='swipe';
   if(!code){duoOpen('Odkaz není celý, zkus zadat kód.');return true}
   if(duo?.code===code){if(!live)connect();duoOpen()}else{duoNew(code,false,[]);show('swipe');duoOpen()}return true}
