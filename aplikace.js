@@ -122,7 +122,7 @@ function draw(first){
   const L=duo?duoList():order.filter(f=>!S[f.id]&&okF(f));
   if(first&&(duo?!(first.id in duo.mine)&&duo.deck.includes(first.id):!S[first.id])){const i=L.indexOf(first);if(i>0)L.splice(i,1);if(i)L.unshift(first)}
   cur=L[0]||null;
-  amb(cur);if(!cur)$('stack').innerHTML=`<div class="empty"><h2>${$('fg').value||$('fd').value?'Tenhle výběr máš hotový':'Prošel jsi všechno'}</h2><p>${$('fg').value||$('fd').value?'Zkus jiný žánr nebo období.':'Další filmy si můžeš přidat ručně v profilu.'}</p>${$('fg').value||$('fd').value?'<button class="b" id="clr">Zobrazit všechny filmy</button>':''}</div>`;
+  amb(cur);{const q=cur&&Z?.[cur.id]?.p;if(q)peekImg.src=pic(q,'w780');else peekImg.removeAttribute('src')}if(!cur)$('stack').innerHTML=`<div class="empty"><h2>${$('fg').value||$('fd').value?'Tenhle výběr máš hotový':'Prošel jsi všechno'}</h2><p>${$('fg').value||$('fd').value?'Zkus jiný žánr nebo období.':'Další filmy si můžeš přidat ručně v profilu.'}</p>${$('fg').value||$('fd').value?'<button class="b" id="clr">Zobrazit všechny filmy</button>':''}</div>`;
   const act=['fg','fd'].filter(i=>$(i).value).map(i=>$(i).selectedOptions[0].text).join(', ');
   if(duo&&!cur)$('stack').innerHTML=`<div class="empty"><h2>${duo.deck.length?'Máš hotovo':'Čekám na filmy'}</h2><p>${duo.deck.length?'Prošel jsi všechny společné filmy. Shody najdeš v tlačítku nad kartou.':'Ukážou se, jakmile se telefony propojí.'}</p></div>`;
   lab('br').textContent=duo?'Chci':'Chci vidět';lab('bl').textContent=duo?'Nechci':'Nechci vidět';$('bs').hidden=$('bf').hidden=!!duo;
@@ -138,19 +138,30 @@ function decide(s,x2){
   c.style.transition='transform .24s ease-in';c.style.transform=x?`translate(${x*130}%,20px) rotate(${x*20}deg)`:'translateY(130%)';
   setTimeout(()=>{flying=false;if(duo)vote(f.id,s==='no'?0:1);else put(f.id,{s,t:Date.now(),...(s==='no'?{n:1}:{}),...x2});draw()},matchMedia('(prefers-reduced-motion:reduce)').matches?0:230)}
 // podržení prstu ukáže celý plakát bez rozhraní, puštění ho zase schová
-let holdT=0,peeking=false;
-function peek(f){const p=Z?.[f?.id]?.p;if(!p||$('more'))return false;peeking=true;buzz(15);const u=pic(p,'w780');
-  $('peek').innerHTML=`<i style="background-image:url(${pic(p,'w92')})"></i><img alt="" draggable="false" src="${u}">`;$('peek').hidden=false;document.body.classList.add('peek');return true}
-function unpeek(){clearTimeout(holdT);if(!peeking)return;peeking=false;document.body.classList.remove('peek');$('peek').hidden=true}
-for(const e of['pointerup','pointercancel','blur'])addEventListener(e,()=>setTimeout(unpeek),true);
-document.addEventListener('visibilitychange',unpeek);
-function drag(c){let p=null,sx,sy,x=0,y=0;c.oncontextmenu=e=>e.preventDefault();
-  c.onpointerdown=e=>{if(e.target.closest('a')||p!==null||flying||e.button)return;p=e.pointerId;sx=e.clientX;sy=e.clientY;x=y=0;c.setPointerCapture(p);c.style.transition='none';clearTimeout(holdT);holdT=setTimeout(()=>{if(p!==null&&Math.hypot(x,y)<8&&peek(cur)){c.style.transform='';tint(c,0,0)}},380)};
-  c.onpointermove=e=>{if(e.pointerId!==p||peeking)return;x=e.clientX-sx;y=e.clientY-sy;if(Math.hypot(x,y)>8)clearTimeout(holdT);c.style.transform=`translate(${x}px,${y}px) rotate(${x/18}deg)`;tint(c,x,y)};
-  const end=e=>{if(e.pointerId!==p)return;p=null;clearTimeout(holdT);if(peeking){unpeek();c.style.transform='';tint(c,0,0);return}
-    if(e.type==='pointerup'){if(y<-110&&-y>Math.abs(x)){c.style.transition='transform .2s';c.style.transform='';tint(c,0,0);return more()}if(!duo&&y>110&&y>Math.abs(x))return decide('seen');if(Math.abs(x)>90)return decide(x>0?'want':'no');if(Math.abs(x)<8&&Math.abs(y)<8){c.style.transform='';return more()}}
-    c.style.transition='transform .2s';c.style.transform='';tint(c,0,0)};
-  c.onpointerup=c.onpointercancel=end}
+let peeking=false;const peekImg=$('peek').firstChild;
+function peek(){if(!peekImg.getAttribute('src')||$('more'))return false;peeking=true;buzz(15);document.body.classList.add('peek');return true}
+function unpeek(){if(peeking){peeking=false;document.body.classList.remove('peek')}}
+addEventListener('blur',e=>{if(e.target===window)unpeek()});document.addEventListener('visibilitychange',unpeek);
+// gesta na kartě: do 12 px je to klepnutí nebo podržení, teprve pak se karta začne hýbat
+const SLOP=12,HOLD=330;
+function drag(c){let p=null,t0=0,timer=0,mv=false,sx=0,sy=0,x=0,y=0,tr=[];
+  const back=()=>{c.style.transition='transform .2s';c.style.transform='';tint(c,0,0)};
+  c.oncontextmenu=e=>e.preventDefault();
+  c.onpointerdown=e=>{if(p!==null||flying||!e.isPrimary||e.button)return;p=e.pointerId;sx=e.clientX;sy=e.clientY;x=y=0;mv=false;t0=e.timeStamp;tr=[[t0,0,0]];
+    try{c.setPointerCapture(p)}catch{}c.style.transition='none';clearTimeout(timer);timer=setTimeout(()=>{if(p!==null&&!mv)peek()},HOLD)};
+  c.onpointermove=e=>{if(e.pointerId!==p||peeking)return;let dx=e.clientX-sx,dy=e.clientY-sy;
+    if(!mv){const d=Math.hypot(dx,dy);if(d<SLOP)return;mv=true;clearTimeout(timer);sx+=dx/d*SLOP;sy+=dy/d*SLOP;dx=e.clientX-sx;dy=e.clientY-sy} // bez poskočení
+    x=dx;y=dy;tr.push([e.timeStamp,x,y]);if(tr.length>8)tr.shift();c.style.transform=`translate(${x}px,${y}px) rotate(${x/18}deg)`;tint(c,x,y)};
+  const end=e=>{if(e.pointerId!==p)return;p=null;clearTimeout(timer);if(peeking){unpeek();back();return}
+    if(e.type!=='pointerup')return back();
+    if(!mv){c.style.transform='';if(e.timeStamp-t0<HOLD+120)more();return}
+    // stačí i krátké rychlé švihnutí
+    const f=tr.find(q=>e.timeStamp-q[0]<160),dt=f?Math.max(16,e.timeStamp-f[0]):1,vx=f?(x-f[1])/dt:0,vy=f?(y-f[2])/dt:0,ax=Math.abs(x),ay=Math.abs(y);
+    const far=(d,v,lim)=>Math.abs(d)>lim||Math.abs(d)>32&&Math.abs(v)>.3&&Math.sign(v)===Math.sign(d);
+    if(ay>ax){if(y<0&&far(y,vy,90)){back();return more()}if(y>0&&!duo&&far(y,vy,90))return decide('seen')}
+    else if(far(x,vx,80))return decide(x>0?'want':'no');
+    back()};
+  c.onpointerup=c.onpointercancel=c.onlostpointercapture=end}
 // společné kousky pro informace o filmu
 const row=(k,v)=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:'';
 const chips=(f,x)=>`<p class="cp">${[x?.runtime?x.runtime+' min':'',f.y||'',f.g==='x'?'':G[f.g]].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</p>`;
