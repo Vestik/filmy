@@ -188,3 +188,4 @@ dt{color:var(--soft);opacity:1}
 /* podržený plakát přes celou obrazovku; pod ním zůstává rozostřené pozadí, takže se nic nedopočítává */
 #peek{position:fixed;inset:0;z-index:20;visibility:hidden;pointer-events:none}#peek img{display:block;width:100%;height:100%;object-fit:contain}#peek img:not([src]){display:none}
 body.peek #peek{visibility:visible}body.peek :is(header,main,.tabs){visibility:hidden}body.peek #amb::after{opacity:.35}.card{-webkit-touch-callout:none}
+#day.po2 .dp{width:min(150px,32vw)}#day.po2 h3{font-size:32px}

@@ -225,7 +225,7 @@ document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(
 $('pb').onclick=()=>{if(flying)return;if(view!=='swipe')return history.back();history.pushState({p:1},'');$('q').value='';show(tab);scrollTo(0,0)};
 addEventListener('popstate',e=>show(e.state?.p?tab:'swipe'));if(history.state?.p)view=tab;
 
-// ---- film dne: jeden na den podle vkusu; den = {d, id, old:[id], ok, seenIt, ask}
+// ---- film dne: jeden na den podle vkusu; den = {d, id, old:[id], ok, seenIt, ask}; ok: 0 nabídka, 1 dnes na něj kouká, 2 dokoukáno
 let den=LS('den')||{old:[]};
 const dnes=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 // co má kdo rád: žánry a režiséři podle toho, co je oblíbené, chtěné, viděné a odmítnuté
@@ -247,19 +247,24 @@ function why(f){const v=S[f.id],T=taste(),q=Z?.[f.id]?.v||0,d=f.r.split(', ').fi
   if(q>=7.5)W.push(`Diváci na TMDB mu dali ${q.toLocaleString('cs')} z 10.`);
   return W.slice(0,2).join(' ')||(all().length<15?'Čím víc filmů roztřídíš, tím líp ti výběr sedne.':'Něco jiného, než obvykle vybíráš.')}
 function dayNew(){const f=tip();den.id=f?.id||'';if(f)den.old=[...den.old,f.id].slice(-60);den.ok=0;SS('den',den)}
-function dayCheck(){const t=dnes();if(den.d!==t){den={d:t,old:den.old||[],ask:den.ok&&den.id&&S[den.id]?.s!=='seen'?den.id:''};dayNew()}else if(den.id&&!by.has(den.id))dayNew();$('dd').hidden=!den.id||!!den.seenIt}
+function dayCheck(){const t=dnes();if(den.d!==t){den={d:t,old:den.old||[],ask:den.ok===1&&den.id&&S[den.id]?.s!=='seen'?den.id:''};dayNew()}else if(den.id&&(!by.has(den.id)||!den.ok&&skipD(by.get(den.id))))dayNew(); // mezitím zařazený jinde
+  else if(den.ok===1&&S[den.id]?.s==='seen'&&!S[den.id].again)den.ok=2;
+  $('dd').hidden=!den.id||!!den.seenIt}
 function dayOpen(){dayCheck();den.seenIt=1;SS('den',den);$('dd').hidden=true;dayDraw();if(!$('day').open)$('day').showModal();$('day').scrollTop=0}
-function dayDraw(){const E=$('day'),f=by.get(den.id),A=by.get(den.ask),p=f&&Z?.[f.id]?.p,head=`<div class="ph"><h2 id="yh" tabindex="-1" autofocus>${den.ok?'Dnes koukáš na':'Film dne'}</h2><button class="b gh" id="yx">Zavřít</button></div>`;
+function dayDraw(){const E=$('day'),f=by.get(den.id),A=by.get(den.ask),p=f&&Z?.[f.id]?.p,head=`<div class="ph"><h2 id="yh" tabindex="-1" autofocus>${['Film dne','Dnes koukáš na','Dokoukáno'][den.ok||0]}</h2><button class="b gh" id="yx">Zavřít</button></div>`;
   const ask=A?`<div class="ask"><p>Koukal ses na <strong>${esc(A.t)}</strong>?</p><div class="g"><button class="b" data-y="aseen">Viděl jsem</button><button class="b gh" data-y="ano">Ještě ne</button></div></div>`:'';
-  E.innerHTML=head+ask+(f?`${p?`<i class="dbg" style="background-image:url(${pic(p,'w92')})"></i>`:''}<span class="po dp" style="${vars(f.g)}">${p?`<img alt="" src="${pic(p,'w500')}">`:art(f)}</span><h3>${esc(f.t)}</h3>${chips(f)}${rates(f)}<p class="wy">${esc(why(f))}</p>
-<div class="g sm">${den.ok?'<button class="b gh" data-y="undo">Změnit výběr</button>':'<button class="b gh" data-y="seen">Viděl jsem</button><button class="b gh" data-y="no">Nechci vidět</button>'}</div><p id="ov">${esc(f.h)}</p><dl>${facts(f)}</dl><div class="ft">${den.ok?'<button class="b go" data-y="seen">Viděl jsem ho</button>':'<button class="b go" data-y="ok">Dnes koukám na tohle</button><button class="b gh" data-y="next">Jiný</button>'}</div>`:'<p>Už nemám z čeho vybírat. Označ si nějaké filmy jako Chci vidět nebo Chci znova.</p>');
+  E.innerHTML=head+ask+(f?`${p?`<i class="dbg" style="background-image:url(${pic(p,'w92')})"></i>`:''}<span class="po dp" style="${vars(f.g)}">${p?`<img alt="" src="${pic(p,'w500')}">`:art(f)}</span><h3>${esc(f.t)}</h3>${chips(f)}${rates(f)}<p class="wy">${den.ok===2?'Mám ho mezi viděnými. Jak se ti líbil?':den.ok?'Tak si to užij! Až dokoukáš, vrať se sem a označ ho.':esc(why(f))}</p>
+<div class="g sm">${den.ok===2?[['fav','♥ Oblíbený'],['again','↻ Chci znova']].map(([k,t])=>`<button class="b tg" data-a="${k}" data-y="${k}" aria-pressed="${!!S[f.id]?.[k]}">${t}</button>`).join(''):den.ok?'<button class="b gh" data-y="seen">Už jsem dokoukal</button><button class="b gh" data-y="undo">Změnit výběr</button>':'<button class="b gh" data-y="seen">Viděl jsem</button><button class="b gh" data-y="no">Nechci vidět</button>'}</div><p id="ov">${esc(f.h)}</p><dl>${facts(f)}</dl><div class="ft">${den.ok===2?'<button class="b go" data-y="next">Vybrat další film</button>':den.ok?'<button class="b go" data-y="close">Hotovo</button>':'<button class="b go" data-y="ok">Dnes koukám na tohle</button><button class="b gh" data-y="next">Jiný</button>'}</div>`:'<p>Už nemám z čeho vybírat. Označ si nějaké filmy jako Chci vidět nebo Chci znova.</p>');
+  E.classList.toggle('po2',!!den.ok);
   $('yx').onclick=()=>E.close();if(f)fill(f,E);
   E.onclick=e=>{const a=e.target.closest('[data-y]')?.dataset.y;if(!a)return;buzz(12);
     const set=(i,o)=>{const v=S[i];put(i,{...(v?.c?{c:v.c}:{}),...(o.s==='seen'&&v?.fav?{fav:1}:{}),t:Date.now(),...o});if(!duo){hist=hist.filter(h=>h!==i);if(view==='swipe')draw(cur)}if(view!=='swipe')list()};
     if(a==='aseen'){set(den.ask,{s:'seen'});den.ask=''}else if(a==='ano')den.ask='';
     else if(a==='ok'){den.ok=1;if(S[f.id]?.s!=='seen'&&S[f.id]?.s!=='want')set(f.id,{s:'want'})}
     else if(a==='undo')den.ok=0;else if(a==='next')dayNew();
-    else if(a==='seen'){const w=den.ok;set(f.id,{s:'seen'});if(w){den.ok=0;SS('den',den);E.close();return}dayNew()}else{set(f.id,{s:'no',n:1});dayNew()}
+    else if(a==='close')return E.close();
+    else if(a==='fav'||a==='again'){const o={...S[f.id]};if(o[a])delete o[a];else o[a]=1;put(f.id,o);if(view!=='swipe')list();dayDraw();E.querySelector(`[data-y=${a}]`).focus();return}
+    else if(a==='seen'){const w=den.ok;set(f.id,{s:'seen'});if(w)den.ok=2;else dayNew()}else{set(f.id,{s:'no',n:1});dayNew()}
     SS('den',den);dayDraw();E.scrollTop=0;$('yh').focus()}}
 $('db').onclick=dayOpen;document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
 
