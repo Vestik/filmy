@@ -9,9 +9,10 @@ Když vymažeš data prohlížeče, složku přesuneš nebo přejmenuješ, sezna
 Zálohu stáhneš v aplikaci přes Nastavení.
 
 Ovládání
-  doprava / šipka vpravo   viděl
-  doleva / šipka vlevo     neviděl
-  nahoru / šipka nahoru    více informací
+  doprava / šipka vpravo   chci vidět
+  doleva / šipka vlevo     nechci vidět
+  dolů / šipka dolů        viděl jsem
+  nahoru nebo klepnutí     více informací (šipka nahoru)
   Backspace                vrátit poslední
 
 Soubory

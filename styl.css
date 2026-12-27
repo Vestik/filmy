@@ -105,3 +105,20 @@ h1{font-size:26px}@media(max-width:460px){h1{font-size:min(23px,5.5vw)}}
 @media(max-width:600px){dialog,.dlg,#set{width:100%;max-width:100%;margin:auto 0 0;border-radius:26px 26px 0 0;max-height:92%;padding:28px 18px calc(20px + env(safe-area-inset-bottom));animation:up .26s cubic-bezier(.2,.8,.2,1)}
 dialog::before{content:'';position:absolute;top:10px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#ffffff40}}
 .facts div:last-child:nth-child(odd){grid-column:1/-1}
+#home{background:none;padding:10px 4px;font:inherit;color:inherit;text-shadow:inherit;white-space:nowrap}
+#old{background:#2e040cb3;border-radius:16px;padding:14px;margin-top:14px}#old p{margin:0 0 10px}
+nav button{font-size:14px}nav b{font-size:30px}
+/* plakát přes celou šířku, tlačítka leží na jeho spodku */
+#swipe{position:relative;padding:4px 0 0;--ab:calc(106px + env(safe-area-inset-bottom))}
+#stack{max-width:none;max-height:none}.card,.empty{border-radius:26px 26px 0 0}
+.card.p{background:#1d0308}.card img{height:auto;aspect-ratio:2/3;-webkit-mask:linear-gradient(#000 82%,#0000);mask:linear-gradient(#000 82%,#0000)}
+.info{padding:80px 18px calc(var(--ab) + 10px);display:flex;align-items:flex-end;gap:12px}.info h2{flex:1}.ii{flex:none;width:30px;height:30px;border-radius:50%;border:2.5px solid #fff;display:grid;place-items:center;font-weight:700;font-size:17px;line-height:1;margin-bottom:4px}
+.card.p .info{background:linear-gradient(transparent,#1d030899 38%,#1d0308e6 66%,#1d0308 80%);text-shadow:0 2px 12px #000a}
+#more{inset:0 0 var(--ab);border-radius:26px}.empty{padding-bottom:var(--ab)}
+.st.d{left:50%;translate:-50%;top:34%;white-space:nowrap}
+.act{position:absolute;z-index:3;left:50%;translate:-50%;bottom:calc(10px + env(safe-area-inset-bottom));max-width:380px;justify-content:center;gap:10px;pointer-events:none;padding:0}.act button{pointer-events:auto;width:80px;font-size:13.5px;white-space:nowrap}
+#undo{position:absolute;left:4px;bottom:0;width:50px!important}#undo i{width:44px;height:44px}#bs i{width:66px;height:66px;background:var(--pink);color:#2e040c}#bs svg{width:34px;height:34px}
+@media(min-width:520px){#stack{max-width:440px;max-height:770px}.card,.empty{border-radius:26px}#swipe{padding-bottom:16px}.act{bottom:26px}.act{max-width:420px}#undo{left:14px}}
+@media(max-width:350px){.act{gap:4px}.act button{width:74px;font-size:12.5px}#undo{left:0}}
+.fo:empty{display:none!important}
+@media(max-width:519px){#undo span{display:none}#undo{bottom:20px}}
