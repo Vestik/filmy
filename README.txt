@@ -10,6 +10,7 @@ jejich hodnocení aplikace nepřebírá, protože to jejich podmínky nedovoluj�
 Když vymažeš data prohlížeče, složku přesuneš nebo přejmenuješ, seznamy mohou zmizet.
 Zálohu stáhneš v aplikaci přes Nastavení.
 
+Hledat: najde film v celé nabídce, i když ještě není zařazený.
 Film dne (ikona kalendáře): jeden film na den podle toho, co máš oblíbené, chtěné a odmítnuté.
 
 Ovládání

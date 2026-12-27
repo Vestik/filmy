@@ -202,15 +202,30 @@ let run=0,max=100,flt='';
 $('flt').onclick=e=>{const b=e.target.closest('button');if(b){flt=b.dataset.k;max=100;$('pick').hidden=true;list();$('flt').querySelector(`[data-k="${flt}"]`).focus()}};
 async function thumbs(L){const me=++run,E=new Map([...$('ul').children].map(li=>[li.dataset.id,li.querySelector('.sw')])),Q=[...L];
   await Promise.all([1,2,3,4].map(async()=>{while(Q.length&&me===run){const f=Q.shift();await poster(E.get(f.id),f,'w185')}}))}
-function mark(id,a){const v=S[id];if(!v)return;
+function mark(id,a){const v=S[id]||{};
   if(a==='del'){hist=hist.filter(h=>h!==id);put(id,null)}else if(a==='fav'||a==='again'){const o={...v};if(o[a])delete o[a];else o[a]=1;put(id,o)}
-  else if(v.s!==a)put(id,{t:Date.now(),...(v.c?{c:v.c}:{}),s:a,...(a==='no'?{n:1}:{})});list()}
+  else if(v.s!==a)put(id,{t:Date.now(),...(v.c?{c:v.c}:{}),s:a,...(a==='no'?{n:1}:{})});
+  if(!duo&&S[id])hist=hist.filter(h=>h!==id);if(view!=='swipe')list();else if(!flying)draw(cur)}
 $('ul').onclick=e=>{const b=e.target.closest('button');if(b)itemOpen(b.closest('li').dataset.id)};
-function itemOpen(id){const f=film(id),E=$('item');if(!f||!S[id])return;const p=Z?.[id]?.p;
-  E.innerHTML=`<div class="it"><span class="po" style="${vars(f.g)}">${p?`<img alt="" src="${pic(p,'w342')}">`:art(f)}</span><div><h2 id="ih" tabindex="-1" autofocus>${esc(f.t)}</h2>${chips(f)}</div></div>${rates(f)}<div class="g" id="ia"></div><p id="ov">${esc(f.h)}</p><dl>${facts(f)}</dl><div class="g"><button class="b gh" data-a="del">Odebrat</button><button class="b" id="ix">Zavřít</button></div>`;
-  const acts=()=>{const v=S[id],B=(a,on,t)=>`<button class="b tg" data-a="${a}" aria-pressed="${!!on}">${t}</button>`;$('ia').innerHTML=B('no',v.s==='no','Nechci vidět')+B('seen',v.s==='seen','Viděl jsem')+B('want',v.s==='want','Chci vidět')+(v.s==='seen'?B('fav',v.fav,'♥ Oblíbený')+B('again',v.again,'↻ Chci znova'):'')};acts();
+function itemOpen(id){const f=film(id),E=$('item');if(!f)return;const p=Z?.[id]?.p;
+  E.innerHTML=`<div class="it"><span class="po" style="${vars(f.g)}">${p?`<img alt="" src="${pic(p,'w342')}">`:art(f)}</span><div><h2 id="ih" tabindex="-1" autofocus>${esc(f.t)}</h2>${chips(f)}</div></div>${rates(f)}<div class="g" id="ia"></div><p id="ov">${esc(f.h)}</p><dl>${facts(f)}</dl><div class="g"><button class="b gh" data-a="del"${S[id]?'':' hidden'}>Odebrat</button><button class="b" id="ix">Zavřít</button></div>`;
+  const acts=()=>{const v=S[id]||{},B=(a,on,t)=>`<button class="b tg" data-a="${a}" aria-pressed="${!!on}">${t}</button>`;$('ia').innerHTML=B('no',v.s==='no','Nechci vidět')+B('seen',v.s==='seen','Viděl jsem')+B('want',v.s==='want','Chci vidět')+(v.s==='seen'?B('fav',v.fav,'♥ Oblíbený')+B('again',v.again,'↻ Chci znova'):'')};acts();
   E.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;mark(id,a);buzz(10);if(a==='del')E.close();else{acts();$('ia').querySelector(`[data-a="${a}"]`).focus()}};
   $('ix').onclick=()=>E.close();fill(f,E);E.showModal();E.scrollTop=0}
+// hledání v celé nabídce, i mezi filmy, na které při swipování ještě nedošlo
+const plain=s=>norm(s).replace(/[^a-z0-9]+/g,' ').trim();let idx=null;
+const TAG={seen:'Viděl',want:'Chci',no:'Nechci'};
+function findDraw(){const raw=$('fq').value.trim(),q=plain(raw),W=q.split(' ').filter(Boolean);idx??=F.map(f=>({f,t:plain(f.t),o:plain(f.o),a:' '+plain(f.t+' '+f.o+' '+f.r+' '+f.y)}));
+  const own=Object.keys(S).filter(i=>S[i].c).map(film).filter(Boolean).map(f=>({f,t:plain(f.t),o:'',a:' '+plain(f.t+' '+f.y)}));
+  const sc=e=>e.t===q||e.o===q?0:e.t.startsWith(q)||e.o.startsWith(q)?1:(' '+e.t+' '+e.o).includes(' '+q)?2:3;
+  const L=q.length<2?[]:[...idx,...own].filter(e=>W.every(w=>e.a.includes(' '+w))||q.length>3&&e.a.includes(q)).map(e=>[sc(e),e.f]).sort((a,b)=>a[0]-b[0]||(Z?.[b[1].id]?.v||0)-(Z?.[a[1].id]?.v||0)).map(x=>x[1]);
+  $('fn').textContent=q.length<2?'Hledá se ve všech '+F.length+' filmech. Stačí kus názvu, i bez háčků.':L.length?'':'V nabídce ho nemám.';
+  $('fl').innerHTML=L.slice(0,40).map(f=>{const v=S[f.id],n=esc(f.t),p=Z?.[f.id]?.p;return`<li data-id="${esc(f.id)}"><button class="fo2" aria-label="${n}${f.y?' ('+f.y+')':''}, podrobnosti"><span class="sw" style="${vars(f.g)}">${p?`<img loading="lazy" alt="" src="${pic(p,'w92')}">`:art(f)}</span><span><strong>${n}</strong><small>${[f.y,f.o&&f.o!==f.t?esc(f.o):''].filter(Boolean).join(' · ')}</small>${v?`<em class="tg-${v.s}">${TAG[v.s]}${v.fav?' ♥':''}</em>`:''}</span></button>${v?.s==='seen'?'':`<button class="b sn" data-s="seen" aria-label="Viděl jsem: ${n}">Viděl jsem</button>`}</li>`}).join('');
+  $('fa').innerHTML=q.length>1&&!L.some(f=>plain(f.t)===q||plain(f.o)===q)?`<p>Není to ono? Přidej si <strong>${esc(raw.slice(0,120))}</strong> jako vlastní film:</p><div class="g"><button class="b gh" data-add="seen">Viděl jsem</button><button class="b gh" data-add="want">Chci vidět</button></div>`:''}
+$('fb').onclick=()=>{$('fq').value='';findDraw();$('find').showModal();$('find').scrollTop=0;$('fq').focus()};$('fx').onclick=()=>$('find').close();$('fq').oninput=findDraw;$('fq').onkeydown=e=>{if(e.key==='Enter')$('fq').blur()};
+$('fl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('li').dataset.id;if(b.dataset.s){mark(id,'seen');buzz(12);findDraw()}else itemOpen(id)};
+$('fa').onclick=e=>{const s=e.target.closest('[data-add]')?.dataset.add;if(!s)return;const t=$('fq').value.trim().slice(0,120);put(('vlastni-'+(slug(t)||Date.now())).slice(0,180),{s,t:Date.now(),c:{t,y:''}});buzz(12);if(view!=='swipe')list();findDraw()};
+$('item').addEventListener('close',()=>{if($('find').open)findDraw()});
 $('q').oninput=()=>{max=100;list()};$('next').onclick=()=>{max+=100;list()};
 $('rnd').onclick=()=>{let L=Object.keys(S).filter(i=>flt?S[i][flt]:S[i].s==='want');const last=$('pick').dataset.id;if(L.length>1)L=L.filter(i=>i!==last);const f=film(L[Math.floor(Math.random()*L.length)]);if(!f)return;
   $('pick').dataset.id=f.id;$('pick').style=vars(f.g);$('pick').hidden=false;$('pick').innerHTML=`<h2>${esc(f.t)}</h2><p>${[f.y,f.r&&'režie '+esc(f.r)].filter(Boolean).join(', ')}</p><p>${esc(f.h)}</p>`;$('rnd').textContent='Vyber jiný'};
@@ -394,7 +409,7 @@ function duoStart(){const o=LS('duo');if(o?.code&&Array.isArray(o.deck)&&Date.no
 
 // ---- nastavení a záloha
 const D=$('set');
-$('sb').onclick=()=>{$('im2').textContent='';ask(false);D.showModal()};for(const E of[D,$('duo'),$('item'),$('day')])E.addEventListener('click',e=>{if(e.target!==E)return;const q=E.getBoundingClientRect();if(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom)E.close()});$('cl').onclick=()=>D.close();
+$('sb').onclick=()=>{$('im2').textContent='';ask(false);D.showModal()};for(const E of[D,$('duo'),$('item'),$('day'),$('find')])E.addEventListener('click',e=>{if(e.target!==E)return;const q=E.getBoundingClientRect();if(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom)E.close()});$('cl').onclick=()=>D.close();
 // vymazání paměti: nejdřív potvrdit, pak smazat jen data téhle aplikace
 function ask(on){const n=all().length;$('wa').hidden=on;$('wc').hidden=!on;$('wn').textContent=n?'všechno včetně zařazených filmů ('+n+')':'všechno'}
 $('wm').onclick=()=>{ask(true);$('wn0').focus();$('wc').scrollIntoView({block:'end'})};$('wn0').onclick=()=>{ask(false);$('wm').focus()};
