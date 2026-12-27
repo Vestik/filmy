@@ -182,3 +182,6 @@ dt{color:var(--soft);opacity:1}
 #toast{background:#fff;top:calc(66px + env(safe-area-inset-top))}
 @media(min-width:520px){#swipe{padding-bottom:calc(var(--tb) + 16px)}.act{bottom:calc(var(--tb) + 26px)}h1{font-size:26px}#home{font-size:24px}}
 #day{padding-bottom:0!important}
+/* štítek filtru a místnosti plave nad plakátem, kartu neodsouvá */
+#chip,#duob,#duob.off{position:absolute;z-index:3;top:16px;left:50%;translate:-50%;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#140b0ed9;box-shadow:0 4px 16px #0008}
+#swipe:has(#more) :is(#chip,#duob){display:none}.st.r,.st.l{top:76px}
