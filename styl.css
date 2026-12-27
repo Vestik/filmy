@@ -130,3 +130,9 @@ nav button{font-size:14px}nav b{font-size:30px}
 /* hodnocení a odkazy */
 .rt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}.rt>*{background:#ffffff1f;border-radius:14px;padding:9px 4px 8px;text-align:center;text-decoration:none!important;color:#fff!important;min-height:56px}.rt b{display:block;font-size:19px;line-height:1.2}.rt span{font-size:13px;opacity:.9}.rt a{background:#fff;color:#2e040c!important}
 .wn{margin:6px 0 4px;font-size:15px;color:var(--soft)}#wc .wn{color:#fff}#wy{background:var(--red);color:#fff}
+#stat .big+.big{margin-top:8px}
+#home{border:2px solid #ffffff73;border-radius:16px;background:#2e040c80;padding:7px 14px;min-height:46px}
+@media(max-width:519px){#home{padding:5px 11px;line-height:1.02}}@media(max-width:350px){#home{padding:4px 6px}h1{font-size:16px!important}}
+/* srdíčko naproti tlačítku Zpět */
+.act #bf{position:absolute;right:4px;bottom:0;width:50px}#bf i{width:44px;height:44px;color:var(--pink)}
+@media(max-width:519px){#bf span{display:none}.act #bf{bottom:20px}}@media(min-width:520px){.act #bf{right:14px;width:62px}}@media(max-width:350px){.act #bf{right:0}}

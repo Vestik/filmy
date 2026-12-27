@@ -45,6 +45,7 @@ const ACH=[
 ['v150','Chodící databáze','Viděl jsi 150 filmů','c',150,seenAll],
 ['v250','Stálý host kina','Viděl jsi 250 filmů','c',250,seenAll],
 ['v500','Vlastní sedačka','Viděl jsi 500 filmů','c',500,seenAll],
+['h100','Sto hodin ve tmě','100 hodin strávených u filmů','k',100,()=>Math.floor(mins('seen')/60)],
 ['s100','Rychlý palec','Roztřiď 100 filmů','a',100,()=>all().length],
 ['s500','Palec z oceli','Roztřiď 500 filmů','a',500,()=>all().length],
 ['vse','Závěrečné titulky','Roztřiď celou nabídku','x',F.length,()=>F.filter(f=>S[f.id]).length],
@@ -67,6 +68,9 @@ const ACH=[
 ['plan','Plány na zimu','Označ 10 filmů jako Chci vidět','n',10,()=>all().filter(v=>v.s==='want').length],
 ['fav','Srdcař','Označ 10 filmů jako oblíbené','d',10,()=>all().filter(v=>v.fav).length],
 ['again','Ještě jednou','Označ 5 filmů, které chceš vidět znova','c',5,()=>all().filter(v=>v.again).length]];
+// minuty strávené u filmů v daném seznamu; ručně přidané filmy délku nemají
+const mins=s=>Object.entries(S).reduce((n,[i,v])=>n+(v.s===s?Z?.[i]?.r||0:0),0);
+const cas=m=>{const h=Math.round(m/60),d=Math.floor(h/24),z=h%24,p=(n,a,b,c)=>n+' '+(n===1?a:n<5&&n?b:c);return[d?p(d,'den','dny','dní'):'',z||!d?p(z,'hodinu','hodiny','hodin'):''].filter(Boolean).join(' a ')};
 const got=a=>a[5]()>=a[4],med=a=>`<span class="med" style="${vars(a[3])}">${art({id:a[0],g:a[3]})}</span>`;
 // oznámení jen u nově získaných; co už bylo splněné dřív, se zapíše potichu
 let known=LS('odznaky'),toastQ=[],toasting=false;
@@ -82,6 +86,7 @@ function stats(){
   const old=F.filter(isSeen).sort((a,b)=>a.y-b.y)[0],week=all().filter(v=>v.t>Date.now()-6048e5).length;
   const fact=(l,v)=>`<div><span>${l}</span><strong>${v}</strong></div>`;
   $('stat').innerHTML=`<div class="big"><b>${p(s,n)} %</b> roztříděných filmů jsi viděl<p style="margin-top:12px">Prošel jsi ${done} z ${F.length} filmů v nabídce.</p>${bar(done,F.length)}</div>
+<div class="big"><b>${Math.round(mins('seen')/60).toLocaleString('cs')} h</b> jsi strávil u filmů<p style="margin-top:12px">${mins('seen')>=1440?`To je ${cas(mins('seen'))} v kuse. `:''}${mins('want')?`Na seznam Chci vidět potřebuješ ještě ${cas(mins('want'))}.`:'Přidej si něco do Chci vidět a spočítám ti, kolik času to zabere.'}</p></div>
 <div class="facts">${s&&dir?fact('Nejsledovanější žánr',G[top])+fact('Nejčastější režisér',esc(dir[0])+' ('+dir[1]+'×)')+fact('Nejstarší viděný',esc(old.t)+' ('+old.y+')'):''}${fact('Oblíbené filmy',all().filter(v=>v.fav).length)}${fact('Roztříděno za 7 dní',week)}</div>
 <h3>Odznaky: ${ACH.filter(got).length} z ${ACH.length}</h3><div class="ach">${[...ACH].sort((a,b)=>got(b)-got(a)||(got(a)?0:b[5]()/b[4]-a[5]()/a[4])).map(a=>{const o=got(a),v=a[5]();return`<div class="a ${o?'':'no'}">${med(a)}<strong>${a[1]}</strong><small>${a[2]}</small>${o?'<span class="ok">Získáno</span>':`<small>${v} z ${a[4]}</small>${bar(v,a[4])}`}</div>`}).join('')}</div>
 <h3>Viděné podle žánru</h3>${gs.map(g=>row(G[g],f=>f.g===g)).join('')}
@@ -120,16 +125,16 @@ function draw(first){
   amb(cur);if(!cur)$('stack').innerHTML=`<div class="empty"><h2>${$('fg').value||$('fd').value?'Tenhle výběr máš hotový':'Prošel jsi všechno'}</h2><p>${$('fg').value||$('fd').value?'Zkus jiný žánr nebo období.':'Další filmy si můžeš přidat ručně v profilu.'}</p>${$('fg').value||$('fd').value?'<button class="b" id="clr">Zobrazit všechny filmy</button>':''}</div>`;
   const act=['fg','fd'].filter(i=>$(i).value).map(i=>$(i).selectedOptions[0].text).join(', ');
   if(duo&&!cur)$('stack').innerHTML=`<div class="empty"><h2>${duo.deck.length?'Máš hotovo':'Čekám na filmy'}</h2><p>${duo.deck.length?'Prošel jsi všechny společné filmy. Shody najdeš v tlačítku nad kartou.':'Ukážou se, jakmile se telefony propojí.'}</p></div>`;
-  lab('br').textContent=duo?'Chci':'Chci vidět';lab('bl').textContent=duo?'Nechci':'Nechci vidět';$('bs').hidden=!!duo;
+  lab('br').textContent=duo?'Chci':'Chci vidět';lab('bl').textContent=duo?'Nechci':'Nechci vidět';$('bs').hidden=$('bf').hidden=!!duo;
   $('dot').hidden=$('chip').hidden=!act||!!duo;$('chip').textContent=act+'  ✕';$('chip').setAttribute('aria-label','Zrušit výběr: '+act);
   if($('clr'))$('clr').onclick=clear;
-  for(const b of['bl','bs','br'])$(b).disabled=!cur;$('undo').disabled=!(duo?duo.hist:hist).length;
+  for(const b of['bl','bs','br','bf'])$(b).disabled=!cur;$('undo').disabled=!(duo?duo.hist:hist).length;
   if(!cur)return;$('stack').querySelector('.empty')?.remove();drag(deal(cur,L[1]));
   for(const f of L.slice(2,5))find(f).then(m=>{if(m?.p)new Image().src=pic(m.p,'w780')})}
 function tint(c,x,y){const dn=!duo&&y>40&&y>Math.abs(x),u=dn||y<-40&&-y>Math.abs(x);c.querySelector('.d').style.opacity=dn?Math.min(1,y/110):0;c.querySelector('.r').style.opacity=!u&&x>0?Math.min(1,x/90):0;c.querySelector('.l').style.opacity=!u&&x<0?Math.min(1,-x/90):0;c.querySelector('.u').style.opacity=u&&!dn?Math.min(1,-y/110):0;const b=$('stack').querySelector('.back');if(b){const p=u?0:Math.min(1,Math.abs(x)/160);b.style.transform=p?`translateY(${14-14*p}px) scale(${.94+.06*p})`:''}}
 function decide(s,x2){
   if(!cur||flying)return;flying=true;const f=cur,c=$('stack').querySelector('.on'),x=s==='want'?1:s==='no'?-1:0;
-  closeMore();buzz(12);(duo?duo.hist:hist).push(f.id);const bk=$('stack').querySelector('.back');if(bk)bk.style.transition='transform .22s';tint(c,x*200,x?0:200);if(!x&&bk)bk.style.transform='none';c.dataset.gone=1;
+  closeMore();buzz(12);(duo?duo.hist:hist).push(f.id);const bk=$('stack').querySelector('.back');if(bk)bk.style.transition='transform .22s';if(x2)c.querySelector('.d').textContent=x2.fav?'♥ Oblíbený':'↻ Chci znova';tint(c,x*200,x?0:200);if(!x&&bk)bk.style.transform='none';c.dataset.gone=1;
   c.style.transition='transform .24s ease-in';c.style.transform=x?`translate(${x*130}%,20px) rotate(${x*20}deg)`:'translateY(130%)';
   setTimeout(()=>{flying=false;if(duo)vote(f.id,s==='no'?0:1);else put(f.id,{s,t:Date.now(),...(s==='no'?{n:1}:{}),...x2});draw()},matchMedia('(prefers-reduced-motion:reduce)').matches?0:230)}
 function drag(c){let p=null,sx,sy,x=0,y=0;
@@ -154,7 +159,7 @@ function more(){if(!cur||flying||$('more'))return;const f=cur,m=document.createE
   fill(f,m);
   let y=null;const g=$('grab');g.onpointerdown=e=>{y=e.clientY;g.setPointerCapture(e.pointerId)};g.onpointermove=e=>{if(y!==null)m.style.transform=`translateY(${Math.max(0,e.clientY-y)}px)`};g.onpointerup=g.onpointercancel=e=>{if(y===null)return;const d=e.clientY-y;y=null;m.style.transform='';if(d>60)closeMore()}}
 function undo(){if(flying)return;if(duo){const id=duo.hist.pop();if(id){vote(id,null);draw(by.get(id))}return}if(!hist.length)return;const id=hist.pop();put(id,null);draw(by.get(id))}
-$('br').onclick=()=>decide('want');$('bl').onclick=()=>decide('no');$('bs').onclick=()=>decide('seen');$('home').onclick=()=>{closeMore();if(view!=='swipe')history.back()};$('undo').onclick=undo;
+$('br').onclick=()=>decide('want');$('bl').onclick=()=>decide('no');$('bs').onclick=()=>decide('seen');$('bf').onclick=()=>decide('seen',{fav:1});$('home').onclick=()=>{closeMore();if(view!=='swipe')history.back()};$('undo').onclick=undo;
 function clear(){if(flying)return;$('fg').value=$('fd').value='';saveUi();draw(cur)}$('chip').onclick=clear;
 $('fg').onchange=$('fd').onchange=()=>{saveUi();draw()};
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||view!=='swipe'||/INPUT|SELECT/.test(e.target.tagName))return;const k={ArrowRight:'want',ArrowLeft:'no'}[e.key];if(e.key==='ArrowUp'){e.preventDefault();more()}else if(e.key==='ArrowDown'&&!$('more')&&!duo){e.preventDefault();if(!e.repeat)decide('seen')}else if(e.key==='ArrowDown'||e.key==='Escape')closeMore();else if(k){e.preventDefault();if(!e.repeat)decide(k)}else if(e.key==='Backspace'){e.preventDefault();undo()}});
