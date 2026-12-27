@@ -410,6 +410,11 @@ function duoStart(){const o=LS('duo');if(o?.code&&Array.isArray(o.deck)&&Date.no
 // ---- nastavení a záloha
 const D=$('set');
 $('sb').onclick=()=>{$('im2').textContent='';ask(false);D.showModal()};for(const E of[D,$('duo'),$('item'),$('day'),$('find')])E.addEventListener('click',e=>{if(e.target!==E)return;const q=E.getBoundingClientRect();if(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom)E.close()});$('cl').onclick=()=>D.close();
+// odkaz pro nové lidi: čistá adresa bez místnosti a bez dalších údajů
+{const u=/^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/index\.html$/,''):'https://vestik.github.io/filmy/',I=$('iv'),B=$('ic');let t=0;I.value=u;I.onclick=()=>I.select();
+  const ok=m=>{B.textContent=m;clearTimeout(t);t=setTimeout(()=>B.textContent='Kopírovat odkaz',2500)};
+  B.onclick=async()=>{try{await navigator.clipboard.writeText(u);buzz(12);ok('Zkopírováno ✓')}catch{I.focus();I.select();let k=false;try{k=document.execCommand('copy')}catch{}ok(k?'Zkopírováno ✓':'Podrž odkaz a zkopíruj ho')}};
+  if(navigator.share){$('is').hidden=false;$('is').onclick=()=>navigator.share({title:'Nevím, na co koukat',text:'Swipuj filmy a měj přehled, co jsi viděl. Dá se vybírat i ve dvou:',url:u}).catch(()=>{})}}
 // vymazání paměti: nejdřív potvrdit, pak smazat jen data téhle aplikace
 function ask(on){const n=all().length;$('wa').hidden=on;$('wc').hidden=!on;$('wn').textContent=n?'všechno včetně zařazených filmů ('+n+')':'všechno'}
 $('wm').onclick=()=>{ask(true);$('wn0').focus();$('wc').scrollIntoView({block:'end'})};$('wn0').onclick=()=>{ask(false);$('wm').focus()};
