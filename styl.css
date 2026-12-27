@@ -13,7 +13,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0}
 header{padding:calc(8px + env(safe-area-inset-top)) 8px 4px;flex:none}
 .top{max-width:760px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}.mid{text-align:center;text-shadow:0 1px 8px #2e040c}
 .ic{position:relative;flex:none;width:46px;height:46px;border-radius:50%;background:#2e040c80;display:grid;place-items:center}.ic svg{width:25px;height:25px}.ic[aria-pressed=true]{background:var(--pink);color:#2e040c}
-#dot{position:absolute;top:3px;right:3px;width:11px;height:11px;border-radius:50%;background:var(--pink)}
+#dot,.dot{position:absolute;top:3px;right:3px;width:11px;height:11px;border-radius:50%;background:var(--pink)}
 #chip{background:#2e040cb3;border-radius:22px;min-height:44px;padding:0 18px;font-weight:600;flex:none}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.ph h2{font-size:34px;outline:0}
 h1{font-size:28px;white-space:nowrap}#save{display:block;font-size:13px;color:var(--soft)}#save:empty{display:none}
@@ -122,3 +122,8 @@ nav button{font-size:14px}nav b{font-size:30px}
 @media(max-width:350px){.act{gap:4px}.act button{width:74px;font-size:12.5px}#undo{left:0}}
 .fo:empty{display:none!important}
 @media(max-width:519px){#undo span{display:none}#undo{bottom:20px}}
+/* film dne */
+.dp{width:min(230px,52vw);margin:0 auto 14px;border-radius:18px;box-shadow:0 14px 34px #0009}#day{text-align:center}#day dl,#day #ov{text-align:left}#day h3{font:800 34px/1.05 Anybody,"Arial Narrow",sans-serif;font-stretch:75%;margin:0;text-wrap:balance}#day .cp{justify-content:center}.wy{color:var(--soft)}
+#day .g>.b{flex:1 1 40%}#day .go{flex:1 1 100%!important;background:var(--pink);min-height:54px}#day #ov{margin:18px 0 0}#day a.b{display:grid;place-items:center;text-decoration:none}.ask{background:#2e040c;border-radius:16px;padding:14px;margin-bottom:16px}.ask p{margin:0 0 10px}
+#home br{display:none}@media(max-width:519px){#home br{display:inline}#home{line-height:1;padding:4px 2px}h1{font-size:20px!important}.top{gap:6px}.mid{padding:0}}
+@media(min-width:520px){.mid{padding-left:0!important}}

@@ -108,9 +108,9 @@ await mkdir(new URL('info/', root), {recursive: true});
 for (let c = 0; c * SIZE < ids.length; c++) {
   const part = {};
   for (const id of ids.slice(c * SIZE, (c + 1) * SIZE)) {
-    const o = out[id]; if (o) part[id] = o.d;
-    if (id.startsWith('tm-')) lines.push(`${JSON.stringify(id)}:{c:${c}}`);
-    else if (o) lines.push(`${JSON.stringify(id)}:${JSON.stringify({id: o.id, p: o.p, c})}`);
+    const o = out[id], v = o?.d.vote_count >= 50 ? Math.round(o.d.vote_average * 10) / 10 : 0; if (o) part[id] = o.d;
+    if (id.startsWith('tm-')) lines.push(`${JSON.stringify(id)}:{c:${c},v:${v}}`);
+    else if (o) lines.push(`${JSON.stringify(id)}:${JSON.stringify({id: o.id, p: o.p, c, v})}`);
   }
   await writeFile(new URL(`info/${c}.json`, root), JSON.stringify(part));
 }

@@ -8,6 +8,8 @@ Klíč i seznamy zůstávají uložené v prohlížeči, ve kterém aplikaci ote
 Když vymažeš data prohlížeče, složku přesuneš nebo přejmenuješ, seznamy mohou zmizet.
 Zálohu stáhneš v aplikaci přes Nastavení.
 
+Film dne (ikona kalendáře): jeden film na den podle toho, co máš oblíbené, chtěné a odmítnuté.
+
 Ovládání
   doprava / šipka vpravo   chci vidět
   doleva / šipka vlevo     nechci vidět
