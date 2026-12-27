@@ -1,0 +1,18 @@
+{
+  "id": "/filmy/",
+  "name": "Nevím, na co koukat",
+  "short_name": "Na co koukat",
+  "description": "Swipuj filmy, měj přehled, co jsi viděl, a vyberte si ve dvou film na večer.",
+  "lang": "cs",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2e040c",
+  "theme_color": "#2e040c",
+  "icons": [
+    {"src": "ikona.svg", "type": "image/svg+xml", "sizes": "any"},
+    {"src": "ikona-192.png", "type": "image/png", "sizes": "192x192"},
+    {"src": "ikona-512.png", "type": "image/png", "sizes": "512x512"},
+    {"src": "ikona-maskable.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable"}
+  ]
+}

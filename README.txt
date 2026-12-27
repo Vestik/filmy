@@ -1,4 +1,4 @@
-Viděl, neviděl
+Nevím, na co koukat
 
 Spuštění: dvakrát klikni na index.html.
 
@@ -17,6 +17,8 @@ Ovládání
 Soubory
   index.html    stránka
   styl.css      vzhled
+  ikona*        ikony, nahled.jpg je obrázek při sdílení odkazu
+  manifest.webmanifest  název a ikona po přidání na plochu telefonu
   filmy.js      seznam filmů, další přidáš jako nový řádek
   aplikace.js   ovládání a načítání z TMDB
   filmy-tmdb.js další filmy z TMDB, vytváří se automaticky
