@@ -3,28 +3,29 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nevím, na co koukat</title>
 <meta name="description" content="Swipuj filmy, měj přehled, co jsi viděl, a vyberte si ve dvou film na večer.">
-<meta name="theme-color" content="#2e040c">
+<meta name="theme-color" content="#140b0e">
 <link rel="icon" href="ikona.svg" type="image/svg+xml"><link rel="icon" href="ikona-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="ikona-180.png"><link rel="manifest" href="manifest.webmanifest">
 <meta property="og:title" content="Nevím, na co koukat"><meta property="og:description" content="Swipuj filmy a vyberte si ve dvou film na večer.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://vestik.github.io/filmy/"><meta property="og:image" content="https://vestik.github.io/filmy/nahled.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75,800&family=Figtree:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="styl.css?v=15">
+<link rel="stylesheet" href="styl.css?v=16">
 </head><body>
 <div id="amb" aria-hidden="true"><i></i><i></i></div>
 <header><div class="top"><button class="ic" id="sb" aria-label="Nastavení" title="Nastavení"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-2.88 1.2V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-2.91-1.17l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 3.09 14H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.17-2.91l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 2.91 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 20.91 10H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg><i id="dot" hidden></i></button>
-<button class="ic" id="db" aria-label="Film dne" title="Film dne"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 2.8V6M16 2.8V6"/><path fill="currentColor" d="m10.2 9.9 4.6 2.9-4.6 2.9z"/></svg><i class="dot" id="dd" hidden></i></button>
-<div class="mid"><h1><button id="home" title="Zpět na swipování">Nevím, <br>na co koukat</button></h1><span id="save" role="status"></span></div>
-<button class="ic" id="tb" aria-label="Vybrat film ve dvou" title="Vybrat film ve dvou"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="8" r="3.6"/><path d="M1.8 20c.5-4 3-6 6.7-6s6.2 2 6.7 6"/><path d="M15.5 4.7a3.6 3.6 0 0 1 0 6.6M18 14.5c2.300.8 3.7 2.7 4.2 5.5"/></svg></button><button class="ic" id="pb" aria-label="Profil" title="Profil"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M4 21c.6-4.6 3.8-7 8-7s7.4 2.4 8 7"/></svg></button></div></header>
+
+<div class="mid"><h1><button id="home" title="Zpět na swipování">Nevím, na co koukat</button></h1><span id="save" role="status"></span></div>
+<button class="ic" id="pb" aria-label="Profil" title="Profil"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M4 21c.6-4.6 3.8-7 8-7s7.4 2.4 8 7"/></svg></button></div></header>
 <main id="swipe"><button id="chip" hidden></button><button id="duob" hidden></button>
 <div id="stack"></div>
 <div class="act"><button id="undo" aria-label="Vrátit poslední" title="Vrátit poslední"><i><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 4 9l5 5M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></i><span>Zpět</span></button><button id="bl"><i><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></i><span>Nechci vidět</span></button><button id="bs"><i><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></i><span>Viděl jsem</span></button><button id="br"><i><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg></i><span>Chci vidět</span></button><button id="bf" aria-label="Viděl jsem a je oblíbený" title="Viděl jsem a je oblíbený"><i><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.5S3 15.2 3 9.1C3 6.2 5.2 4 7.9 4c1.7 0 3.2.9 4.1 2.3C12.9 4.9 14.4 4 16.1 4 18.800 4 21 6.2 21 9.1c0 6.1-9 11.4-9 11.4z"/></svg></i><span>Oblíbený</span></button></div></main>
-<main id="list" hidden><div class="w"><div class="ph"><h2>Profil</h2><button class="b" id="bk">Zpět k filmům</button></div>
+<main id="list" hidden><div class="w"><div class="ph"><h2>Profil</h2></div>
 <nav aria-label="Seznamy"><button data-v="seen"><b id="ns">0</b> Viděl</button><button data-v="want"><b id="nw">0</b> Chci</button><button data-v="no"><b id="nn">0</b> Nechci</button><button data-v="stat"><b id="na">0</b> Odznaky</button></nav>
 <section id="stat" hidden></section><div id="lw"><div class="bar"><input id="q" type="search" placeholder="Hledat film nebo režiséra" aria-label="Hledat"><button class="b" id="rnd">Vyber mi film na večer</button></div>
 <div id="pick" hidden></div>
 <details id="ad"><summary>Přidat vlastní film</summary><form id="add"><input id="at" placeholder="Název filmu" aria-label="Název filmu" maxlength="120"><input id="ay" inputmode="numeric" placeholder="Rok" aria-label="Rok" maxlength="4"><button class="b">Přidat</button></form></details>
 <div id="flt" role="group" aria-label="Které viděné ukázat" hidden></div><div id="old" hidden></div><ul id="ul"></ul><button class="b" id="next" hidden>Zobrazit další</button><p id="none"></p></div></div></main>
+<footer class="tabs" role="navigation" aria-label="Hlavní"><button id="tw"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.5" y="3.5" width="12" height="16" rx="2.5"/><path d="M4.5 7v11a3 3 0 0 0 3 3h7"/></svg><span>Filmy</span></button><button id="db"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 2.8V6M16 2.8V6"/><path fill="currentColor" d="m10.2 9.9 4.6 2.9-4.6 2.9z"/></svg><i class="dot" id="dd" hidden></i><span>Film dne</span></button><button id="tb"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="8" r="3.6"/><path d="M1.8 20c.5-4 3-6 6.7-6s6.2 2 6.7 6"/><path d="M15.5 4.7a3.6 3.6 0 0 1 0 6.6M18 14.5c2.300.8 3.7 2.7 4.2 5.5"/></svg><span>Ve dvou</span></button></footer>
 <div id="toast" role="status"></div>
 <dialog id="item" class="dlg" aria-labelledby="ih"></dialog>
 <dialog id="day" class="dlg" aria-labelledby="yh"></dialog>
@@ -36,8 +37,8 @@
 <hr><strong>Záloha seznamů</strong><div class="g"><button class="b gh" id="ex">Stáhnout zálohu</button><button class="b gh" id="im">Načíst zálohu</button></div><input id="fi" type="file" accept=".json,application/json" hidden><p id="im2" role="status"></p>
 <hr><strong>Vymazat paměť</strong><p class="wn">Smaže z tohoto zařízení všechny seznamy, oblíbené, odznaky i film dne.</p><div class="g" id="wa"><button class="b gh" id="wm">Vymazat paměť</button></div><div id="wc" hidden><p class="wn"><strong>Opravdu vymazat <span id="wn"></span>? Nejde to vrátit.</strong></p><div class="g"><button class="b" id="wn0">Nechat být</button><button class="b" id="wy">Ano, vymazat vše</button></div></div>
 <small>Tato aplikace používá TMDB a rozhraní TMDB API, ale není společností TMDB schválena ani certifikována.</small></dialog>
-<script src="filmy.js?v=15"></script>
+<script src="filmy.js?v=16"></script>
 <script src="filmy-tmdb.js"></script>
 <script src="plakaty.js"></script>
-<script src="aplikace.js?v=15"></script>
+<script src="aplikace.js?v=16"></script>
 </body></html>
