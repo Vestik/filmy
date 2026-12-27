@@ -137,10 +137,17 @@ function decide(s,x2){
   closeMore();buzz(12);(duo?duo.hist:hist).push(f.id);const bk=$('stack').querySelector('.back');if(bk)bk.style.transition='transform .22s';if(x2)c.querySelector('.d').textContent=x2.fav?'♥ Oblíbený':'↻ Chci znova';tint(c,x*200,x?0:200);if(!x&&bk)bk.style.transform='none';c.dataset.gone=1;
   c.style.transition='transform .24s ease-in';c.style.transform=x?`translate(${x*130}%,20px) rotate(${x*20}deg)`:'translateY(130%)';
   setTimeout(()=>{flying=false;if(duo)vote(f.id,s==='no'?0:1);else put(f.id,{s,t:Date.now(),...(s==='no'?{n:1}:{}),...x2});draw()},matchMedia('(prefers-reduced-motion:reduce)').matches?0:230)}
-function drag(c){let p=null,sx,sy,x=0,y=0;
-  c.onpointerdown=e=>{if(e.target.closest('a')||p!==null||flying||e.button)return;p=e.pointerId;sx=e.clientX;sy=e.clientY;x=y=0;c.setPointerCapture(p);c.style.transition='none'};
-  c.onpointermove=e=>{if(e.pointerId!==p)return;x=e.clientX-sx;y=e.clientY-sy;c.style.transform=`translate(${x}px,${y}px) rotate(${x/18}deg)`;tint(c,x,y)};
-  const end=e=>{if(e.pointerId!==p)return;p=null;
+// podržení prstu ukáže celý plakát bez rozhraní, puštění ho zase schová
+let holdT=0,peeking=false;
+function peek(f){const p=Z?.[f?.id]?.p;if(!p||$('more'))return false;peeking=true;buzz(15);const u=pic(p,'w780');
+  $('peek').innerHTML=`<i style="background-image:url(${pic(p,'w92')})"></i><img alt="" draggable="false" src="${u}">`;$('peek').hidden=false;document.body.classList.add('peek');return true}
+function unpeek(){clearTimeout(holdT);if(!peeking)return;peeking=false;document.body.classList.remove('peek');$('peek').hidden=true}
+for(const e of['pointerup','pointercancel','blur'])addEventListener(e,()=>setTimeout(unpeek),true);
+document.addEventListener('visibilitychange',unpeek);
+function drag(c){let p=null,sx,sy,x=0,y=0;c.oncontextmenu=e=>e.preventDefault();
+  c.onpointerdown=e=>{if(e.target.closest('a')||p!==null||flying||e.button)return;p=e.pointerId;sx=e.clientX;sy=e.clientY;x=y=0;c.setPointerCapture(p);c.style.transition='none';clearTimeout(holdT);holdT=setTimeout(()=>{if(p!==null&&Math.hypot(x,y)<8&&peek(cur)){c.style.transform='';tint(c,0,0)}},380)};
+  c.onpointermove=e=>{if(e.pointerId!==p||peeking)return;x=e.clientX-sx;y=e.clientY-sy;if(Math.hypot(x,y)>8)clearTimeout(holdT);c.style.transform=`translate(${x}px,${y}px) rotate(${x/18}deg)`;tint(c,x,y)};
+  const end=e=>{if(e.pointerId!==p)return;p=null;clearTimeout(holdT);if(peeking){unpeek();c.style.transform='';tint(c,0,0);return}
     if(e.type==='pointerup'){if(y<-110&&-y>Math.abs(x)){c.style.transition='transform .2s';c.style.transform='';tint(c,0,0);return more()}if(!duo&&y>110&&y>Math.abs(x))return decide('seen');if(Math.abs(x)>90)return decide(x>0?'want':'no');if(Math.abs(x)<8&&Math.abs(y)<8){c.style.transform='';return more()}}
     c.style.transition='transform .2s';c.style.transform='';tint(c,0,0)};
   c.onpointerup=c.onpointercancel=end}

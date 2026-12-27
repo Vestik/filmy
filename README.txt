@@ -16,6 +16,7 @@ Ovládání
   doprava / šipka vpravo   chci vidět
   doleva / šipka vlevo     nechci vidět
   dolů / šipka dolů        viděl jsem
+  podržení                 celý plakát bez rozhraní
   nahoru nebo klepnutí     více informací (šipka nahoru)
   Backspace                vrátit poslední
 

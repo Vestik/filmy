@@ -185,3 +185,7 @@ dt{color:var(--soft);opacity:1}
 /* štítek filtru a místnosti plave nad plakátem, kartu neodsouvá */
 #chip,#duob,#duob.off{position:absolute;z-index:3;top:16px;left:50%;translate:-50%;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#140b0ed9;box-shadow:0 4px 16px #0008}
 #swipe:has(#more) :is(#chip,#duob){display:none}.st.r,.st.l{top:76px}
+/* podržený plakát přes celou obrazovku */
+#peek{position:fixed;inset:0;z-index:20;background:#000;overflow:hidden;display:grid;place-items:center;pointer-events:none;animation:pk .16s ease-out}@keyframes pk{from{opacity:0;transform:scale(.96)}}
+#peek i{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(30px);opacity:.55}#peek img{position:relative;width:100%;height:100%;object-fit:contain}
+body.peek :is(header,.tabs,.act,#chip,#duob){visibility:hidden}.card{-webkit-touch-callout:none}
