@@ -127,3 +127,6 @@ nav button{font-size:14px}nav b{font-size:30px}
 #day .g>.b{flex:1 1 40%}#day .go{flex:1 1 100%!important;background:var(--pink);min-height:54px}#day #ov{margin:18px 0 0}#day a.b{display:grid;place-items:center;text-decoration:none}.ask{background:#2e040c;border-radius:16px;padding:14px;margin-bottom:16px}.ask p{margin:0 0 10px}
 #home br{display:none}@media(max-width:519px){#home br{display:inline}#home{line-height:1;padding:4px 2px}h1{font-size:20px!important}.top{gap:6px}.mid{padding:0}}
 @media(min-width:520px){.mid{padding-left:0!important}}
+/* hodnocení a odkazy */
+.rt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}.rt>*{background:#ffffff1f;border-radius:14px;padding:9px 4px 8px;text-align:center;text-decoration:none!important;color:#fff!important;min-height:56px}.rt b{display:block;font-size:19px;line-height:1.2}.rt span{font-size:13px;opacity:.9}.rt a{background:#fff;color:#2e040c!important}
+.wn{margin:6px 0 4px;font-size:15px;color:var(--soft)}#wc .wn{color:#fff}#wy{background:var(--red);color:#fff}

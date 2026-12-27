@@ -38,7 +38,7 @@ async function api(path, q) {
 }
 const names = a => (a || []).map(x => ({name: x.name}));
 const shape = x => ({overview: x.overview || '', runtime: x.runtime || 0, vote_average: x.vote_average || 0, vote_count: x.vote_count || 0,
-  original_title: x.original_title || '', genres: names(x.genres), production_countries: names(x.production_countries),
+  original_title: x.original_title || '', imdb: x.imdb_id || '', genres: names(x.genres), production_countries: names(x.production_countries),
   credits: {cast: (x.credits?.cast || []).slice(0, 8).map(c => ({name: c.name, character: c.character || ''}))}});
 const movie = id => api('movie/' + id, {language: 'cs-CZ', append_to_response: 'credits'});
 const pool = async (list, fn) => { const q = [...list]; await Promise.all(Array.from({length: 6}, async () => { while (q.length) await fn(q.shift()); })); };
@@ -101,6 +101,23 @@ await pool(extra, async e => {
 extra = extra.filter(e => e.t);
 console.log(`Další filmy: ${extra.length}, nově ${picked.length}` + (gone.length ? `, nenačteno ${gone.length}` : ''));
 await writeFile(new URL('filmy-tmdb.js', root), '// Filmy vybrané z TMDB skriptem scripts/plakaty.mjs. Řádky se nemažou, aby seděly uložené seznamy.\nconst EXTRA=[\n' + extra.map(e => JSON.stringify(e)).join(',\n') + '\n];\n');
+
+// ---- čísla filmů na ČSFD z Wikidat, jen kvůli odkazům; hodnocení se odtud nebere
+const old = {};
+for (let c = 0; ; c++) { try { Object.assign(old, JSON.parse(await readFile(new URL(`info/${c}.json`, root), 'utf8'))); } catch { break; } }
+const csfd = new Map(), all = Object.values(out);
+try {
+  for (let i = 0; i < all.length; i += 250) {
+    const query = `SELECT ?t ?c WHERE { VALUES ?t { ${all.slice(i, i + 250).map(x => `"${x.id}"`).join(' ')} } ?f wdt:P4947 ?t; wdt:P2529 ?c. }`;
+    const r = await fetch(process.env.WD_API || 'https://query.wikidata.org/sparql', {method: 'POST', body: new URLSearchParams({query}),
+      headers: {accept: 'application/sparql-results+json', 'user-agent': 'na-co-koukat/1.0 (https://github.com/Vestik/filmy)'}});
+    if (!r.ok) throw Error(r.status);
+    for (const b of (await r.json()).results.bindings) if (/^\d+$/.test(b.c.value)) csfd.set(b.t.value, b.c.value);
+    await sleep(1500);
+  }
+} catch (e) { console.log('::warning::Wikidata neodpověděla (' + e.message + '), nechávám dřívější odkazy na ČSFD.'); }
+for (const id in out) out[id].d.csfd = csfd.get(String(out[id].id)) || old[id]?.csfd || '';
+console.log(`Přímé odkazy: ČSFD ${all.filter(x => x.d.csfd).length}, IMDb ${all.filter(x => x.d.imdb).length} z ${all.length}`);
 
 // ---- plakáty zvlášť, podrobnosti po padesáti
 const ids = [...films.map(f => f.id), ...extra.map(e => 'tm-' + e.m)], lines = [], SIZE = 50;

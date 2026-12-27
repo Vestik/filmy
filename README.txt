@@ -3,8 +3,10 @@ Nevím, na co koukat
 Spuštění: dvakrát klikni na index.html.
 
 Plakáty a informace o filmech jsou předem stažené v souboru plakaty.js.
-Vlastní klíč k TMDB je potřeba jen pro plakáty k ručně přidaným filmům.
-Klíč i seznamy zůstávají uložené v prohlížeči, ve kterém aplikaci otevřeš.
+Ručně přidané filmy mají místo plakátu obrázek.
+Seznamy zůstávají uložené v prohlížeči, ve kterém aplikaci otevřeš.
+Vymažeš je v Nastavení. U filmů je hodnocení TMDB a přímé odkazy na ČSFD a IMDb;
+jejich hodnocení aplikace nepřebírá, protože to jejich podmínky nedovolují.
 Když vymažeš data prohlížeče, složku přesuneš nebo přejmenuješ, seznamy mohou zmizet.
 Zálohu stáhneš v aplikaci přes Nastavení.
 
@@ -28,7 +30,7 @@ Soubory
   paho-mqtt.min.js knihovna Eclipse Paho (licence EPL) pro vybírání ve dvou
   plakaty.js    odkazy na plakáty, vytváří se automaticky
   info/         popisy a herci, vytváří se automaticky
-  scripts/plakaty.mjs            stahování dat z TMDB
+  scripts/plakaty.mjs            stahování dat z TMDB (a čísel filmů na ČSFD z Wikidat)
   .github/workflows/plakaty.yml  spouští stahování každý měsíc a po změně filmy.js
                                  (klíč čte z tajného údaje repozitáře TMDB_KEY)
 

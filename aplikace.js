@@ -88,25 +88,13 @@ function stats(){
 <h3>Viděné podle období</h3>${[['Do roku 1979',0,1979],['1980–1989',1980,1989],['1990–1999',1990,1999],['2000–2009',2000,2009],['2010–2019',2010,2019],['Od roku 2020',2020,9999]].map(([l,a,b])=>row(l,f=>f.y>=a&&f.y<=b)).join('')}`}
 
 // ---- TMDB
-let KEY='';try{KEY=localStorage.getItem('filmy.key')||''}catch{}
-let T=LS('tmdb')||{};const Z=typeof TM==='object'?TM:null; // připravená data z plakaty.js
-if(Z)for(const f of F)if(f.m)Z[f.id]={...Z[f.id],id:f.m,p:f.p};const wait={},info={},chunk={};
-const status=m=>$('save').textContent=m||(KEY||Z?'':'Bez plakátů');
-async function api(path,q={}){const u=new URL('https://api.themoviedb.org/3/'+path),h={accept:'application/json'};for(const k in q)u.searchParams.set(k,q[k]);
-  if(KEY.length>60)h.Authorization='Bearer '+KEY;else u.searchParams.set('api_key',KEY);
-  const r=await fetch(u,{headers:h});if(!r.ok)throw Error(r.status);return r.json()}
-// najde film na TMDB a zapamatuje si jeho číslo a plakát
-function find(f){if(Z?.[f.id])return Promise.resolve(Z[f.id]);if(T[f.id])return Promise.resolve(T[f.id]);if(!KEY)return Promise.resolve(null);
-  return wait[f.id]??=(async()=>{try{
-    const go=async(query,y)=>(await api('search/movie',{query,include_adult:'false',language:'en-US',...(y?{year:y}:{})})).results||[];
-    const names=[norm(f.t),norm(f.o)].filter(Boolean);let L=[];
-    for(const[n,y]of[[f.o||f.t,f.y],[f.t,f.y],[f.o||f.t,0]]){L=await go(n,y);if(f.y&&!y)L=L.filter(m=>Math.abs(+(m.release_date||'').slice(0,4)-f.y)<2);if(L.length)break}
-    const m=L.find(m=>names.includes(norm(m.title))||names.includes(norm(m.original_title)))||L[0];
-    status();if(!m)return T[f.id]={id:0,p:''};T[f.id]={id:m.id,p:m.poster_path||''};SS('tmdb',T);return T[f.id]}
-  catch(e){status(e.message==='401'?'Klíč TMDB neplatí':'Plakáty se nenačetly');return null}finally{delete wait[f.id]}})()}
+const Z=typeof TM==='object'?TM:null; // připravená data z plakaty.js
+if(Z)for(const f of F)if(f.m)Z[f.id]={...Z[f.id],id:f.m,p:f.p};const chunk={};
+const status=m=>$('save').textContent=m||(Z?'':'Bez plakátů');
+const find=f=>Promise.resolve(Z?.[f.id]||null);
 const pic=(p,w)=>'https://image.tmdb.org/t/p/'+w+p;
 async function poster(el,f,w){const m=await find(f);if(!m?.p||!el.isConnected)return;const i=new Image();i.alt='';i.draggable=false;i.onload=()=>{if(!el.isConnected)return;el.querySelector('svg')?.replaceWith(i);el.classList.add('p')};i.src=pic(m.p,w)}
-async function details(f){const z=Z?.[f.id];if(z?.d)return z.d;if(z?.c>=0){const x=(await(chunk[z.c]??=fetch('info/'+z.c+'.json').then(r=>r.ok?r.json():null).catch(()=>null)))?.[f.id];if(x)return x;delete chunk[z.c]}if(!KEY)return null;const m=await find(f);if(!m?.id)return null;return info[f.id]??=await api('movie/'+m.id,{language:'cs-CZ',append_to_response:'credits'})}
+async function details(f){const z=Z?.[f.id];if(z?.d)return z.d;if(z?.c>=0){const x=(await(chunk[z.c]??=fetch('info/'+z.c+'.json').then(r=>r.ok?r.json():null).catch(()=>null)))?.[f.id];if(x)return x;delete chunk[z.c]}return null}
 
 // ---- swipování
 const order=F.map(f=>[Math.random(),f]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
@@ -153,12 +141,15 @@ function drag(c){let p=null,sx,sy,x=0,y=0;
   c.onpointerup=c.onpointercancel=end}
 // společné kousky pro informace o filmu
 const row=(k,v)=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:'';
-const chips=(f,x)=>`<p class="cp">${[x?.vote_count?'TMDB '+(+x.vote_average||0).toLocaleString('cs',{minimumFractionDigits:1,maximumFractionDigits:1}):'',x?.runtime?x.runtime+' min':'',f.y||'',f.g==='x'?'':G[f.g]].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</p>`;
+const chips=(f,x)=>`<p class="cp">${[x?.runtime?x.runtime+' min':'',f.y||'',f.g==='x'?'':G[f.g]].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</p>`;
+// ČSFD a IMDb nedovolují jejich hodnocení přebírat, proto vedou odkazy rovnou na stránku filmu
+const rates=(f,x)=>{const v=x?.vote_count?+x.vote_average:Z?.[f.id]?.v||0,L=(u,n)=>`<a href="${u}" target="_blank" rel="noopener"><b>${n}</b><span>hodnocení ↗</span></a>`;
+  return`<div class="rt"><div><b>${v?v.toLocaleString('cs',{minimumFractionDigits:1,maximumFractionDigits:1}):'–'}</b><span>TMDB</span></div>${L(/^\d+$/.test(x?.csfd)?'https://www.csfd.cz/film/'+x.csfd+'/':csfd(f),'ČSFD')}${L(/^tt\d+$/.test(x?.imdb)?'https://www.imdb.com/title/'+x.imdb+'/':'https://www.imdb.com/find/?s=tt&q='+encodeURIComponent((f.o||f.t)+' '+(f.y||'')),'IMDb')}</div>`};
 const facts=(f,x)=>{const c=(x?.credits?.cast||[]).slice(0,8).map(p=>p.name+(p.character?' ('+p.character+')':'')).join(', '),o=x?x.original_title:f.o;return row('Originální název',o!==f.t?o:'')+row('Režie',f.r)+row(f.g==='n'?'Hlasy v originále':'Hrají',c||f.cast)+row('Země',(x?.production_countries||[]).map(c=>c.name).join(', '))};
-const fill=(f,m)=>details(f).then(x=>{if(!x||!m.isConnected||!m.querySelector('#ov'))return;m.querySelector('#ov').textContent=x.overview||'';m.querySelector('.cp').outerHTML=chips(f,x);m.querySelector('dl').innerHTML=facts(f,x)}).catch(()=>{});
+const fill=(f,m)=>details(f).then(x=>{if(!x||!m.isConnected||!m.querySelector('#ov'))return;m.querySelector('#ov').textContent=x.overview||'';m.querySelector('.cp').outerHTML=chips(f,x);m.querySelector('.rt').outerHTML=rates(f,x);m.querySelector('dl').innerHTML=facts(f,x)}).catch(()=>{});
 function closeMore(){$('more')?.remove();}
 function more(){if(!cur||flying||$('more'))return;const f=cur,m=document.createElement('section');m.id='more';m.style=vars(f.g);m.setAttribute('aria-label','Informace o filmu');
-  m.innerHTML=`<button id="grab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>Zpět na kartu</button><div><h2>${esc(f.t)}</h2>${chips(f)}<p class="h">${esc(f.h)}</p><p id="ov"></p><dl>${facts(f)}</dl><div class="g"><a class="b" href="${csfd(f)}" target="_blank" rel="noopener">Najít na ČSFD</a></div></div><div class="fo">${duo?'':'<button class="b" id="fv"><small>Viděl jsem</small>♥ Oblíbený</button><button class="b" id="ag"><small>Viděl jsem</small>↻ Chci znova</button>'}</div>`;
+  m.innerHTML=`<button id="grab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>Zpět na kartu</button><div><h2>${esc(f.t)}</h2>${chips(f)}${rates(f)}<p class="h">${esc(f.h)}</p><p id="ov"></p><dl>${facts(f)}</dl></div><div class="fo">${duo?'':'<button class="b" id="fv"><small>Viděl jsem</small>♥ Oblíbený</button><button class="b" id="ag"><small>Viděl jsem</small>↻ Chci znova</button>'}</div>`;
   $('stack').append(m);$('grab').onclick=closeMore;if(!duo){$('fv').onclick=()=>decide('seen',{fav:1});$('ag').onclick=()=>decide('seen',{again:1})}
   fill(f,m);
   let y=null;const g=$('grab');g.onpointerdown=e=>{y=e.clientY;g.setPointerCapture(e.pointerId)};g.onpointermove=e=>{if(y!==null)m.style.transform=`translateY(${Math.max(0,e.clientY-y)}px)`};g.onpointerup=g.onpointercancel=e=>{if(y===null)return;const d=e.clientY-y;y=null;m.style.transform='';if(d>60)closeMore()}}
@@ -193,7 +184,7 @@ function mark(id,a){const v=S[id];if(!v)return;
   else if(v.s!==a)put(id,{t:Date.now(),...(v.c?{c:v.c}:{}),s:a,...(a==='no'?{n:1}:{})});list()}
 $('ul').onclick=e=>{const b=e.target.closest('button');if(b)itemOpen(b.closest('li').dataset.id)};
 function itemOpen(id){const f=film(id),E=$('item');if(!f||!S[id])return;const p=Z?.[id]?.p;
-  E.innerHTML=`<div class="it"><span class="po" style="${vars(f.g)}">${p?`<img alt="" src="${pic(p,'w342')}">`:art(f)}</span><div><h2 id="ih" tabindex="-1" autofocus>${esc(f.t)}</h2>${chips(f)}</div></div><div class="g" id="ia"></div><p id="ov">${esc(f.h)}</p><dl>${facts(f)}</dl><div class="g"><a class="b gh" href="${csfd(f)}" target="_blank" rel="noopener">Najít na ČSFD</a><button class="b gh" data-a="del">Odebrat</button><button class="b" id="ix">Zavřít</button></div>`;
+  E.innerHTML=`<div class="it"><span class="po" style="${vars(f.g)}">${p?`<img alt="" src="${pic(p,'w342')}">`:art(f)}</span><div><h2 id="ih" tabindex="-1" autofocus>${esc(f.t)}</h2>${chips(f)}</div></div>${rates(f)}<div class="g" id="ia"></div><p id="ov">${esc(f.h)}</p><dl>${facts(f)}</dl><div class="g"><button class="b gh" data-a="del">Odebrat</button><button class="b" id="ix">Zavřít</button></div>`;
   const acts=()=>{const v=S[id],B=(a,on,t)=>`<button class="b tg" data-a="${a}" aria-pressed="${!!on}">${t}</button>`;$('ia').innerHTML=B('no',v.s==='no','Nechci vidět')+B('seen',v.s==='seen','Viděl jsem')+B('want',v.s==='want','Chci vidět')+(v.s==='seen'?B('fav',v.fav,'♥ Oblíbený')+B('again',v.again,'↻ Chci znova'):'')};acts();
   E.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;mark(id,a);buzz(10);if(a==='del')E.close();else{acts();$('ia').querySelector(`[data-a="${a}"]`).focus()}};
   $('ix').onclick=()=>E.close();fill(f,E);E.showModal();E.scrollTop=0}
@@ -238,8 +229,8 @@ function dayCheck(){const t=dnes();if(den.d!==t){den={d:t,old:den.old||[],ask:de
 function dayOpen(){dayCheck();den.seenIt=1;SS('den',den);$('dd').hidden=true;dayDraw();if(!$('day').open)$('day').showModal();$('day').scrollTop=0}
 function dayDraw(){const E=$('day'),f=by.get(den.id),A=by.get(den.ask),p=f&&Z?.[f.id]?.p,head=`<div class="ph"><h2 id="yh" tabindex="-1" autofocus>${den.ok?'Dnes koukáš na':'Film dne'}</h2><button class="b gh" id="yx">Zavřít</button></div>`;
   const ask=A?`<div class="ask"><p>Koukal ses na <strong>${esc(A.t)}</strong>?</p><div class="g"><button class="b" data-y="aseen">Viděl jsem</button><button class="b gh" data-y="ano">Ještě ne</button></div></div>`:'';
-  E.innerHTML=head+ask+(f?`<span class="po dp" style="${vars(f.g)}">${p?`<img alt="" src="${pic(p,'w500')}">`:art(f)}</span><h3>${esc(f.t)}</h3>${chips(f)}<p class="wy">${esc(why(f))}</p>
-<div class="g">${den.ok?'<button class="b" data-y="seen">Viděl jsem ho</button><button class="b gh" data-y="undo">Změnit výběr</button>':'<button class="b go" data-y="ok">Dnes koukám na tohle</button><button class="b" data-y="next">Vyber jiný</button><button class="b gh" data-y="seen">Viděl jsem</button><button class="b gh" data-y="no">Nechci vidět</button>'}</div><p id="ov">${esc(f.h)}</p><dl>${facts(f)}</dl><div class="g"><a class="b gh" href="${csfd(f)}" target="_blank" rel="noopener">Najít na ČSFD</a></div>`:'<p>Už nemám z čeho vybírat. Označ si nějaké filmy jako Chci vidět nebo Chci znova.</p>');
+  E.innerHTML=head+ask+(f?`<span class="po dp" style="${vars(f.g)}">${p?`<img alt="" src="${pic(p,'w500')}">`:art(f)}</span><h3>${esc(f.t)}</h3>${chips(f)}${rates(f)}<p class="wy">${esc(why(f))}</p>
+<div class="g">${den.ok?'<button class="b" data-y="seen">Viděl jsem ho</button><button class="b gh" data-y="undo">Změnit výběr</button>':'<button class="b go" data-y="ok">Dnes koukám na tohle</button><button class="b" data-y="next">Vyber jiný</button><button class="b gh" data-y="seen">Viděl jsem</button><button class="b gh" data-y="no">Nechci vidět</button>'}</div><p id="ov">${esc(f.h)}</p><dl>${facts(f)}</dl>`:'<p>Už nemám z čeho vybírat. Označ si nějaké filmy jako Chci vidět nebo Chci znova.</p>');
   $('yx').onclick=()=>E.close();if(f)fill(f,E);
   E.onclick=e=>{const a=e.target.closest('[data-y]')?.dataset.y;if(!a)return;buzz(12);
     const set=(i,o)=>{const v=S[i];put(i,{...(v?.c?{c:v.c}:{}),...(o.s==='seen'&&v?.fav?{fav:1}:{}),t:Date.now(),...o});if(!duo){hist=hist.filter(h=>h!==i);if(view==='swipe')draw(cur)}if(view!=='swipe')list()};
@@ -375,17 +366,17 @@ function duoStart(){const o=LS('duo');if(o?.code&&Array.isArray(o.deck)&&Date.no
   if(duoLink())return true;if(duo){duoUi();draw();connect();return true}return false}
 
 // ---- nastavení a záloha
-const D=$('set');const keyUi=()=>{$('ks').hidden=!KEY&&!Z;$('ks').textContent=Z?'Plakáty už jsou v aplikaci, klíč nepotřebuješ. Hodí se jen pro plakáty k ručně přidaným filmům.'+(KEY?' Tvůj klíč je uložený v tomto prohlížeči.':''):'Klíč je uložený v tomto prohlížeči.';$('kd').open=!KEY&&!Z;$('kd').querySelector('summary').textContent=KEY?'Změnit klíč':'Zadat klíč'};
-$('sb').onclick=()=>{$('km').textContent=$('im2').textContent='';keyUi();D.showModal()};for(const E of[D,$('duo'),$('item'),$('day')])E.addEventListener('click',e=>{if(e.target!==E)return;const q=E.getBoundingClientRect();if(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom)E.close()});$('cl').onclick=()=>D.close();
-$('kf').onsubmit=async e=>{e.preventDefault();const k=$('key').value.trim();if(!k)return;$('km').textContent='Ověřuji…';const old=KEY;KEY=k;
-  try{await api('configuration')}catch(x){KEY=old;$('km').textContent=x.message==='401'?'TMDB tenhle klíč nepřijalo. Zkontroluj, že je zkopírovaný celý.':'TMDB se nepodařilo zavolat. Zkontroluj připojení k internetu.';return}
-  try{localStorage.setItem('filmy.key',k)}catch{}
-  $('key').value='';$('km').textContent='Klíč funguje.';status();view==='swipe'?draw(cur):list();setTimeout(()=>D.close(),700)};
+const D=$('set');
+$('sb').onclick=()=>{$('im2').textContent='';ask(false);D.showModal()};for(const E of[D,$('duo'),$('item'),$('day')])E.addEventListener('click',e=>{if(e.target!==E)return;const q=E.getBoundingClientRect();if(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom)E.close()});$('cl').onclick=()=>D.close();
+// vymazání paměti: nejdřív potvrdit, pak smazat jen data téhle aplikace
+function ask(on){const n=all().length;$('wa').hidden=on;$('wc').hidden=!on;$('wn').textContent=n?'všechno včetně zařazených filmů ('+n+')':'všechno'}
+$('wm').onclick=()=>{ask(true);$('wn0').focus();$('wc').scrollIntoView({block:'end'})};$('wn0').onclick=()=>{ask(false);$('wm').focus()};
+$('wy').onclick=()=>{if(duo)duoEnd();$('wy').disabled=true;setTimeout(()=>{try{for(const k of Object.keys(localStorage))if(k.startsWith('filmy.'))localStorage.removeItem(k)}catch{}location.replace(location.pathname)},600)};
 $('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='filmy-zaloha.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('im').onclick=()=>$('fi').click();
 $('fi').onchange=async()=>{const f=$('fi').files[0];$('fi').value='';if(!f)return;try{const j=JSON.parse(await f.text());let n=0;for(const[i,v]of Object.entries(j))if(v&&['seen','no','want'].includes(v.s)){S[i]={s:v.s,t:+v.t||0,...(v.n?{n:1}:{}),...(v.fav?{fav:1}:{}),...(v.again?{again:1}:{}),...(v.c?{c:{t:String(v.c.t),y:String(v.c.y||'')}}:{})};n++}
   keep();counts();award(true);view==='swipe'?draw():list();$('im2').textContent='Načteno filmů: '+n}catch{$('im2').textContent='Tenhle soubor není záloha z aplikace.'}};
 // ručně přidaný film, který mezitím přibyl do nabídky, se s ní spojí
 {let n=0;for(const[i,v]of Object.entries(S))if(v.c){const t=norm(v.c.t),f=F.find(f=>(norm(f.t)===t||norm(f.o)===t)&&+v.c.y===f.y);if(f){if(!S[f.id]){const{c:_,...o}=v;S[f.id]=o}delete S[i];n++}}if(n)keep()}
-status();counts();if(!known)award(true);show(view);keyUi();dayCheck();if(!duoStart()&&!KEY&&!Z)D.showModal();
+status();counts();if(!known)award(true);show(view);dayCheck();duoStart();try{for(const k of['key','tmdb'])localStorage.removeItem('filmy.'+k)}catch{}
 }
