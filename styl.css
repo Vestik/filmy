@@ -85,3 +85,13 @@ li button.star{padding:0;font-size:22px;color:var(--soft)}li button.star[aria-pr
 @media(max-width:400px){h1{font-size:24px}.ic{width:44px}}
 .dlg li small{margin:0}
 .mid{flex:1}@media(min-width:520px){.mid{padding-left:56px}}
+/* oblíbené a znova */
+#flt{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}#flt[hidden]{display:none}#flt button{background:var(--dark);border-radius:22px;min-height:44px;padding:0 16px;font-weight:600}#flt button[aria-pressed=true]{background:#fff;color:#2e040c}
+li.s{flex-wrap:wrap}li.s div{flex:1 1 40%}li.s [data-a=del]{order:1}li.s .fl,li.s [data-a=move]{order:2}li.s .fl{flex:1 1 auto;padding:0 10px}li.s .fl[aria-pressed=true]{background:var(--pink);color:#2e040c}
+#more>.fo{flex:none;display:flex;gap:6px;padding:10px 12px 12px;overflow:visible;background:#0004}.fo .b{flex:1 1 0;padding:6px 2px;min-height:52px;font-size:14px;line-height:1.25}.fo small{display:block;font-weight:400;font-size:12.5px}
+/* turnaj */
+#duel .vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:0 0 14px}#duel .vs button{background:none;padding:0;text-align:center;display:flex;flex-direction:column;gap:8px;font-weight:700;line-height:1.2}
+.po{display:block;width:100%;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--c1)}.po img,.po svg{width:100%;height:100%;object-fit:cover;display:block}
+#duel .vs button:hover .po,#duel .vs button:focus-visible .po{outline:4px solid var(--pink)}
+#jk{width:100%;background:var(--deep);min-height:48px;border-radius:10px;font-weight:600;padding:0 12px}#jk[aria-pressed=true]{background:var(--pink);color:#2e040c}#jk:disabled{opacity:.5;cursor:default}
+#duel ul{margin:0 0 16px}#duel li .po{width:40px;flex:none;border-radius:5px}#duel .champ{width:min(240px,58vw);margin:0 auto 14px}#duel.fin{text-align:center}#duel.fin h2{font-size:40px;color:var(--pink);margin-bottom:14px}#duel.fin strong{display:block;font-size:22px;line-height:1.2;margin-bottom:14px}
